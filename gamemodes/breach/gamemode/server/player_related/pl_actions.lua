@@ -42,7 +42,7 @@ function player_meta:Start_HidingInCloset(closet)
 	self:SetLocalVelocity(Vector(0,0,0))
 	self:SetMoveType(MOVETYPE_NONE)
 	self:SetNoDraw(true)
-	self.is_hiding_in_closet = {CurTime(), pos}
+	self.is_hiding_in_closet = {CurTime(), closet.pos}
 	closet.player = self
 end
 

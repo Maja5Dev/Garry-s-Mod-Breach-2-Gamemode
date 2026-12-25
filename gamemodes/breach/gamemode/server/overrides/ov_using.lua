@@ -18,6 +18,7 @@ function ShouldPlayerUse(ply, ent)
 		local usesounds = false
 
 		local res = hook.Run("BR2_PlayerUseKeypadCheck", ply, ent, lvl, klvl, card)
+		if res == false then return false end
 		
 		if isfunction(ent.br_info.customcheck) == true and ent.br_info.customcheck(ply, ent) == false then
 			return false
@@ -64,30 +65,33 @@ end
 
 function GM:PlayerUse(ply, ent)
 	if ent.SI_Class then
+		if !ply:Alive() or ply:IsSpectator() or table.HasValue(BR2_ROLES_DISALLOWED_PICKUP_SITEMS, ply.br_role) then return false end
 		if ply:IsBackPackFull() then
 			ply:PrintMessage(HUD_PRINTTALK, "Your inventory is full.")
 			return true
 		end
 
-		local name = ent.PrintName
-		local class = ent.SI_Class
-
 		for k,v in pairs(BR2_DOCUMENTS) do
 			if v.class == ent.SI_Class then
-				name = v.name
-				class = "document"
-				break
+				table.ForceInsert(ply.br_special_items, {
+					class = "document",
+					type = v.class,
+					name = v.name,
+					attributes = ent.DocAttributes or ent.Attributes
+				})
+				ent:Remove()
+				return false
 			end
 		end
 
-		table.ForceInsert(ply.br_special_items, {
-			class = class,
-			type = ent.DocType,
-			name = name,
-			attributes = ent.Attributes
-		})
-
-		ent:Remove()
+		for k,v in pairs(BR2_SPECIAL_ITEMS) do
+			if v.class == ent.SI_Class then
+				if v.func(ply, ent) == true then
+					ent:Remove()
+				end
+				return false
+			end
+		end
 
 		return false
 	end
@@ -95,7 +99,7 @@ function GM:PlayerUse(ply, ent)
 	local wep = ply:GetActiveWeapon()
 
 	if ply.entity173 then
-		if wep and wep.FreeRoamMode then
+		if IsValid(wep) and wep.FreeRoamMode then
 			return false
 		end
 	end

@@ -132,7 +132,7 @@ function SWEP:DrawHUD()
 					local tr2 = util.TraceLine({
 						start = npos,
 						endpos = npos + Angle(-90,0,0):Forward() * 2000,
-						filter = filters
+						filter = {self.Owner, self.Owner:GetNWEntity("entity173")}
 					})
 
 					render.DrawQuadEasy(tr2.HitPos, Vector(0,0,-1), 150, 150, self.CColor, 0)

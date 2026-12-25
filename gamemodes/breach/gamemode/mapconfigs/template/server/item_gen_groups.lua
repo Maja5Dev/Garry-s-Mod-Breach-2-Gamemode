@@ -95,7 +95,7 @@ MAPCONFIG.ITEM_GENERATION_GROUPS = {
 	},
 	["LCZ_FOURTH_LOOT"] = {
 		{"keycard_level3", 1},
-		{"br2_item_flashlight_tactical", 1},
+		{"flashlight_tactical", 1},
 		{"item_medkit", 1},
 		{"device_cameras", 1},
 	},

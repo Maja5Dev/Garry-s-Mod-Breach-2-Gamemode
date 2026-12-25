@@ -10,6 +10,7 @@ local BR2_TOOLBOX_ITEMS = {
 		info = "You crafted a Flashlight",
 		func = function(pl)
 			table.ForceInsert(pl.br_special_items, {class = "flashlight_normal"})
+			pl:AllowFlashlight(true)
 		end,
 	},
 	{
@@ -17,7 +18,7 @@ local BR2_TOOLBOX_ITEMS = {
 		func = function(pl)
 			for k,v in pairs(pl:GetWeapons()) do
 				if v:GetClass() == "kanade_tfa_pipe" then
-					pl:DropWep(v, 0)
+					pl:DropWep(v)
 				end
 			end
 			pl:Give("kanade_tfa_pipe")

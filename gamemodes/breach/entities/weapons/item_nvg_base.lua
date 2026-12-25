@@ -480,6 +480,8 @@ function SWEP:OnRemove()
 end
 
 function SWEP:OnDrop(owner)
+	self.Enabled = false
+	self.IsEnabling = false
 	if IsValid(owner) then
 		RemoveNVG(owner)
 	end

@@ -17,7 +17,10 @@ hook.Add("Think", "BR2_WepSwitchThink", function()
 end)
 
 function CloseWEP()
-	if !IsValid(WepSwitchFrame) then return end
+	if !IsValid(WepSwitchFrame) then
+		WepSwitchFrame = nil
+		return
+	end
 	WepSwitchFrame:SetVisible(false)
 	WepSwitchFrame:Close()
 	WepSwitchFrame = nil
@@ -44,7 +47,9 @@ function Switch_SelectPrev()
 		usedslot = usedslot + 1
 	end
 
-	local num_weps = #weps or 0
+	usedslot = usedslot or 1
+
+	local num_weps = #weps
 
 	if usedslot > num_weps then
 		usedslot = 1
@@ -78,7 +83,9 @@ function Switch_SelectNext()
 		usedslot = usedslot - 1
 	end
 
-	local num_weps = #weps or 0
+	usedslot = usedslot or 1
+
+	local num_weps = #weps
 
 	if usedslot > num_weps then
 		usedslot = 1
@@ -151,7 +158,7 @@ function OpenSlot(slot)
 
 	nextstop = CurTime() + 1
 
-	if WepSwitchFrame then
+	if IsValid(WepSwitchFrame) then
 		CloseWEP()
 	end
 	

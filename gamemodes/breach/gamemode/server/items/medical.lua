@@ -263,7 +263,7 @@ special_item_system.AddItem({
     end,
     onstart = function(pl)
         if pl.br_role == ROLE_DOCTOR or pl:GetOutfit().class == "medic" then
-            table.ForceInsert(pl.br_special_items, {class = class})
+            table.ForceInsert(pl.br_special_items, {class = "antibiotics"})
         end
     end,
     drop = function(pl)
@@ -282,6 +282,7 @@ special_item_system.AddItem({
     use = function(pl, item)
         if pl.usedEyeDrops and pl.usedEyeDrops > CurTime() then
             pl:BR2_ShowNotification("The last drops are still in effect...")
+            return false
         end
 
         pl.usedEyeDrops = CurTime() + 13

@@ -9,20 +9,13 @@ scp_294_func = function(ply, info, text)
 		cup:SetNWBool("isDropped", true)
 		cup.SI_Class = "cup"
 		cup.PrintName = "Cup of " .. TitleCase(text)
-		cup.CupType = text
+		cup.CupType = string.lower(text)
 		cup:Spawn()
 		
 		ForceSetPrintName(cup, cup.PrintName)
 	end
 end
 
-local scp294_sound_ahh = {"breach2/294/ahh.ogg", 1.2}
-local scp294_sound_slurp = {"breach2/294/slurp.ogg", 0.766}
-local scp294_sound_burn = {"breach2/294/burn.ogg", 0}
-local scp294_sound_ew1 = {"breach2/294/ew1.ogg", 1.2}
-local scp294_sound_ew2 = {"breach2/294/ew2.ogg", 1.2}
-local scp294_sound_spit = {"breach2/294/spit.ogg", 0.766}
-local scp294_sound_cough = {"breach2/294/cough.ogg", 0.766}
 
 -- lua_run Entity(1).br_special_items = {{class = "flashlight_tactical"}, {class = "lockpick"}, {class = "coin"}, {class = "crafting_toolbox"}, {class = "device_cameras"}}
 -- lua_run Entity(1).br_special_items = {{class = "ammo_pistol"}, {class = "ammo_smg"}, {class = "ammo_rifle"}, {class = "ammo_shotgun"}}
@@ -55,6 +48,8 @@ special_item_system.AddItem({
                 end
 
                 timer.Create("drinkuse" .. pl:SteamID64(), delay, 1, function()
+                    if !IsValid(pl) or !pl:Alive() or pl:IsSpectator() then return end
+
                     for k2,v2 in pairs(pl.br_special_items) do
                         if spi_comp(v2, item) then
                             for k3,v3 in pairs(BR2_SCP_294_OUTCOMES) do

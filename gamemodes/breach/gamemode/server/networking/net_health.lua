@@ -7,14 +7,20 @@ function isValidPlayerCorpse(ply, ent)
 	return true, IsValid(ent.Info.Victim)
 				and ent.Info.Victim:Alive()
 				and ent.Info.Victim:IsSpectator() == false
-				and ent.RagdollHealth > 10
+				and (ent.RagdollHealth or 0) > 10
 				and ent.Info.charid == ent.Info.Victim:GetNWInt("BR_CharID", -1)
 end
 
+local player_meta = FindMetaTable("Player")
+function player_meta:StopReviving()
+	self.startedReviving = nil
+	self:ResetHull()
+	self:SetNWBool("br_is_reviving", false)
+end
+
 local function end_reviving_pl(ply)
-	ply.startedReviving = nil
+	ply:StopReviving()
 	ply.lastPulseChecked = NULL
-	ply:ResetHull()
 end
 
 net.Receive("br_end_reviving", function(len, ply)
@@ -94,7 +100,7 @@ net.Receive("br_end_checking_pulse", function(len, ply)
 	local ent = ply.startedCheckingPulse[1]
 	local isPlayerValid, isPlayerAlive = isValidPlayerCorpse(ply, ent)
 
-	if ent.IsStartingCorpse == true or !isPlayerValid then
+	if !isPlayerValid or ent.IsStartingCorpse == true then
 		net.Start("br_end_checking_pulse")
 			net.WriteBool(false) -- if the player is alive
 			net.WriteBool(false) -- if the player corpse is valid
@@ -120,7 +126,7 @@ net.Receive("br_start_checking_pulse", function(len, ply)
 	local tr = ply:GetAllEyeTrace()
 	local ent = tr.Entity
 
-	if ent:GetPos():Distance(ply:GetPos()) < 150 then
+	if IsValid(ent) and ent:GetPos():Distance(ply:GetPos()) < 150 then
 		ply.startedCheckingPulse = {ent, CurTime()}
 		ply.lastPulseChecked = ent
 	end
@@ -139,7 +145,7 @@ net.Receive("br_check_pulse", function(len, ply)
 			local is_alive = false
 
 			if istable(ent.Info) and IsValid(ent.Info.Victim) and ent.Info.Victim:Alive()
-				and ent.Info.Victim:IsSpectator() == false and ent.RagdollHealth > 10
+				and ent.Info.Victim:IsSpectator() == false and (ent.RagdollHealth or 0) > 10
 			then
 				is_alive = true
 			end

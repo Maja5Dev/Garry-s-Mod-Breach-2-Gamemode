@@ -66,12 +66,12 @@ function SWEP:PrimaryAttack()
 	})
 	
 	if SERVER then
-		if tr_hull.Entity.BatteryLevel then
+		if IsValid(tr_hull.Entity) and tr_hull.Entity.BatteryLevel then
 			tr_hull.Entity.BatteryLevel = 100
 			self.Owner:StripWeapon(self:GetClass())
 		end
 	elseif IsFirstTimePredicted() then
-		if tr_hull.Entity.BatteryLevel then
+		if IsValid(tr_hull.Entity) and tr_hull.Entity.BatteryLevel then
 			chat.AddText(Color(255,255,255,255), "Trying to replace a battery...")
 		end
 	end

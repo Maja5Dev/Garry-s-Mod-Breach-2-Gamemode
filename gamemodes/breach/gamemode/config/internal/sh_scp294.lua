@@ -1,4 +1,13 @@
 ﻿
+-- sound, how long to wait before the effect
+local scp294_sound_ahh = {"breach2/294/ahh.ogg", 1.2}
+local scp294_sound_slurp = {"breach2/294/slurp.ogg", 0.766}
+local scp294_sound_burn = {"breach2/294/burn.ogg", 0}
+local scp294_sound_ew1 = {"breach2/294/ew1.ogg", 1.2}
+local scp294_sound_ew2 = {"breach2/294/ew2.ogg", 1.2}
+local scp294_sound_spit = {"breach2/294/spit.ogg", 0.766}
+local scp294_sound_cough = {"breach2/294/cough.ogg", 0.766}
+
 BR2_SCP_294_OUTCOMES = {
 	{
 		texts = {"nothing", "emptiness", "air", "vacuum", "half life 3", "hl3", "halflife3", "tf2 update"},
@@ -201,6 +210,7 @@ BR2_SCP_294_OUTCOMES = {
 		func = function(ply, info, text) scp_294_func(ply, info, text) end,
 		use = function(ply)
 			ply.br_used_syringe = true
+			ply.br_speed_boost = CurTime() + 15
 			ply:AddRunStamina(3000)
 			ply:AddJumpStamina(200)
 			return true

@@ -115,6 +115,7 @@ function DrawTargetID()
 							progress_circle_time = 5.9
 							progress_circle_end = CurTime() + 5.9
 							progress_circle_color = Color(255,0,0,255)
+							last_body = ent
 
 							progress_circle_func = function()
 								net.Start("br_end_reviving")

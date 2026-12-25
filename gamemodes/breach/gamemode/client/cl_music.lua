@@ -176,6 +176,8 @@ function music_problem_check()
 end
 
 function BR2_END_MUSIC()
+	if br2_last_music == nil then return end
+
 	br2_last_music:ChangeVolume(0, 4)
 	br2_is_music_ending = true
 	--chat.AddText("ending music")
@@ -210,7 +212,7 @@ function HandleMusic()
 			if br2_last_music then
 				-- music is on!
 
-			elseif our_music_zone != nil and (br2_music_info.sound != our_music_zone.sound or br2_music_info == nil) then
+			elseif our_music_zone != nil and (br2_music_info == nil or br2_music_info.sound != our_music_zone.sound) then
 				-- music zone
 				br2_music_info = {
 					nextPlay = 0,
@@ -223,7 +225,7 @@ function HandleMusic()
 					end
 				}
 				
-			elseif get_zone != nil and get_zone.music != nil and br2_music_info.sound != get_zone.music.sound then
+			elseif get_zone != nil and get_zone.music != nil and (br2_music_info == nil or br2_music_info.sound != get_zone.music.sound) then
 				-- zone music
 				br2_music_info = {
 					nextPlay = 0,
@@ -242,12 +244,12 @@ function HandleMusic()
 				local possibleSanityMusic = {}
 
 				for k,v in pairs(BR2_SANITY_MUSIC) do
-					if last_sanity_music == nil or last_sanity_music.sound != v then
+					if last_sanity_music == nil or last_sanity_music.sound != v.sound then
 						table.ForceInsert(possibleSanityMusic, v)
 					end
 				end
 
-				local randomSanityMusic = table.Random(possibleSanityMusic)
+				local randomSanityMusic = table.Random(possibleSanityMusic) or last_sanity_music
 				last_sanity_music = randomSanityMusic
 
 				br2_music_info = {
@@ -308,7 +310,7 @@ function HandleMusic()
 				br2_is_music_ending = false
 			end
 			
-			if br2_last_music != nil and br2_is_music_ending == false and math.Round(br2_last_music:GetVolume(), 1) != math.Round(br2_music_info.volume, 1) and br2_next_music_volume_change < CurTime() then
+			if br2_last_music != nil and br2_is_music_ending == false and br2_music_info != nil and math.Round(br2_last_music:GetVolume(), 1) != math.Round(br2_music_info.volume, 1) and br2_next_music_volume_change < CurTime() then
 				--print("adjusting volume")
 				br2_last_music:ChangeVolume(br2_music_info.volume, 0)
 				br2_next_music_volume_change = CurTime() + 1

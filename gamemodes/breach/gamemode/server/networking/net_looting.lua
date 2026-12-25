@@ -83,6 +83,49 @@ net.Receive("br_get_loot_info", function(len, ply)
 	end
 end)
 
+local function get_loot_class(item)
+	if istable(item.class) then
+		return item.class.class
+	end
+	return item.class
+end
+
+-- Finds the item the player asked for, prefers an exact match because there can be a few items of the same class
+local function find_loot(source_tab, item)
+	local class = get_loot_class(item)
+	local found = nil
+
+	for k,v in pairs(source_tab) do
+		if get_loot_class(v) == class then
+			local v_attributes = v.attributes or {}
+			local item_attributes = istable(item.attributes) and item.attributes or {}
+
+			if v.name == item.name and v.type == item.type and v.ammo == item.ammo and v.code == item.code
+			and v.battery_level == item.battery_level and v_attributes.doc_code == item_attributes.doc_code
+			and v_attributes.uses == item_attributes.uses
+			then
+				return v
+			end
+
+			found = found or v
+		end
+	end
+
+	return found
+end
+
+local function apply_loot_info(wep, item)
+	if isnumber(item.ammo) and item.ammo > 0 then
+		wep:SetClip1(item.ammo)
+	end
+	if item.code != nil then
+		wep.Code = item.code
+	end
+	if item.battery_level != nil then
+		wep.BatteryLevel = item.battery_level
+	end
+end
+
 net.Receive("br_take_loot", function(len, ply)
 	if len > 1500 or !ply:Alive() or ply:IsSpectator() or table.HasValue(BR2_ROLES_DISALLOWED_PICKUP_SITEMS, ply.br_role) then return end
 
@@ -119,13 +162,13 @@ net.Receive("br_take_loot", function(len, ply)
 
 		if source[1] == "container" and isvector(source[2]) and source[2]:Distance(ply:GetPos()) < 160 then
 			for k,v in pairs(MAPCONFIG.BUTTONS_2D.ITEM_CONTAINERS.buttons) do
-				if v.pos == source[2] then
+				if v.pos == source[2] and !v.locked then
 					source_tab = v.items
 				end
 			end
 
 			for k,v in pairs(MAPCONFIG.BUTTONS_2D.ITEM_CONTAINERS_CRATES.buttons) do
-				if v.pos == source[2] then
+				if v.pos == source[2] and !v.locked then
 					source_tab = v.items
 				end
 			end
@@ -135,75 +178,63 @@ net.Receive("br_take_loot", function(len, ply)
 		end
 
 		if istable(source_tab) then
-			for k,v in pairs(source_tab) do
-				local class = item.class
-				if istable(class) then
-					class = class.class
+			-- only use the information that the server has, not what the client sent
+			local loot = find_loot(source_tab, item)
+			if loot == nil then return end
+
+			local class = get_loot_class(loot)
+			local swep = weapons.Get(class)
+
+			if swep == nil then
+				for k,v in pairs(BR2_DOCUMENTS) do
+					if v.class == class or v.class == loot.type then
+						table.RemoveByValue(source_tab, loot)
+						table.ForceInsert(ply.br_special_items, {class = "document", name = v.name, type = v.class, attributes = loot.attributes})
+						return
+					end
 				end
 
-				local class2 = v.class
-				if istable(class2) then
-					class2 = class2.class
+				for k,v in pairs(BR2_SPECIAL_ITEMS) do
+					if v.class == class then
+						-- pickup functions expect a dropped entity
+						local res = v.func(ply, {
+							SI_Class = class,
+							PrintName = loot.name or v.name,
+							Attributes = loot.attributes,
+							DocAttributes = loot.attributes,
+							DocType = loot.type,
+							CupType = loot.type,
+						})
+						if res == true then
+							table.RemoveByValue(source_tab, loot)
+						end
+						return
+					end
 				end
 
-				if class2 == class then
-					local swep = weapons.Get(class)
+				return
+			end
 
-					if swep == nil then
-						for k2,v2 in pairs(BR2_DOCUMENTS) do
-							if v2.class == class or v2.class == item.type then
-								table.RemoveByValue(source_tab, v)
-								table.ForceInsert(ply.br_special_items, {class = "document", name = v2.name, type = v2.class, attributes = item.attributes})
-								return
-							end
-						end
-
-						for k2,v2 in pairs(BR2_SPECIAL_ITEMS) do
-							if v2.class == class then
-								local res = v2.func(ply, v2) or false
-								if res == true then
-									table.RemoveByValue(source_tab, v)
-								end
-
-								return
-							end
-						end
+			for k,v in pairs(ply:GetWeapons()) do
+				if v.Slot == swep.Slot then
+					local dropped_wep = ents.Create(class)
+					if IsValid(dropped_wep) then
+						dropped_wep:SetPos(ply:GetPos() + Vector(0,0,30))
+						dropped_wep:Spawn()
+						dropped_wep:SetNWBool("isDropped", true)
+						apply_loot_info(dropped_wep, loot)
 					end
-
-					for k2,v2 in pairs(ply:GetWeapons()) do
-						if v2.Slot == swep.Slot then
-							local dropped_wep = ents.Create(class)
-							
-							if IsValid(dropped_wep) then
-								dropped_wep:SetPos(ply:GetPos() + Vector(0,0,30))
-								dropped_wep:Spawn()
-								dropped_wep:SetNWBool("isDropped", true)
-							end
-
-							table.RemoveByValue(source_tab, v)
-							return
-						end
-					end
-
-					local wep = ply:Give(class)
-					if IsValid(wep) then
-						if isnumber(item.ammo) and item.ammo > 0 then
-							wep:SetClip1(item.ammo)
-						end
-
-						if item.code != nil then
-							wep.Code = item.code
-						end
-
-						if item.battery_level != nil then
-							wep.BatteryLevel = item.battery_level
-						end
-					end
-					table.RemoveByValue(source_tab, v)
-
-					break
+					table.RemoveByValue(source_tab, loot)
+					return
 				end
 			end
+
+			local wep = ply:Give(class)
+			if IsValid(wep) then
+				apply_loot_info(wep, loot)
+			end
+
+			table.RemoveByValue(source_tab, loot)
 		end
 	end
 end)

@@ -85,7 +85,7 @@ end
 
 function SWEP:RemoveSounds()
 	if CLIENT then
-		if LocalPlayer().channel != nil then
+		if IsValid(LocalPlayer().channel) then
 			LocalPlayer().channel:EnableLooping(false)
 			LocalPlayer().channel:Stop()
 			LocalPlayer().channel = nil
@@ -95,7 +95,7 @@ end
 
 function SWEP:StopSounds()
 	if CLIENT then
-		if LocalPlayer().channel != nil then
+		if IsValid(LocalPlayer().channel) then
 			LocalPlayer().channel:SetVolume(0)
 		end
 	end

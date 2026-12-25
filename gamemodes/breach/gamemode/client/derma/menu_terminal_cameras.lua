@@ -7,7 +7,7 @@ SCP_895_CLICKED = 0
 SCP_895_TIME = 0
 
 function CheckSCP895()
-	for k,v in pairs(MAPCONFIG.CAMERAS) do
+	for k,v in pairs(MAPCONFIG.CAMERAS or {}) do
 		for k2,v2 in pairs(v.cameras) do
 			if v2.name == BR_CURRENT_CAMERA and v2.is_895 then
 				if SCP_895_STATUS == 0 then
@@ -36,7 +36,7 @@ info_set_camera = {"CAMERAS", function(button, panel)
 		local cameras_num = #ents.FindByClass("br2_camera")
 		local all_cameras = 0
 
-		for k,v in pairs(MAPCONFIG.CAMERAS) do
+		for k,v in pairs(MAPCONFIG.CAMERAS or {}) do
 			all_cameras = all_cameras + table.Count(v.cameras)
 		end
 
@@ -93,7 +93,7 @@ info_set_camera = {"CAMERAS", function(button, panel)
 
 			local text_w, text_h = draw_easy_text({12, 8}, TEXT_ALIGN_LEFT, TEXT_ALIGN_TOP, texttab)
 
-			if camera_software_installed and created_button == false then
+			if camera_software_installed and all_cameras > 0 and created_button == false then
 				terminal_create_button(panel, 16, text_h + ((terminal_option_h / 2) * size_mul) + (32 * size_mul), 600, terminal_option_h, "ACCESS THE CAMERAS", function(button)
 					button.OnClick = function()
 						terminal_frame:SetVisible(false)
@@ -198,7 +198,7 @@ function BR_Access_Cameras()
 		if SCP_895_STATUS != 0 and SCP_895_TIME < CurTime() then
 			return
 		end
-		for k,cgroup in pairs(MAPCONFIG.CAMERAS) do
+		for k,cgroup in pairs(MAPCONFIG.CAMERAS or {}) do
 			for i,v in ipairs(cgroup.cameras) do
 				if v.name == BR_CURRENT_CAMERA then
 					if cgroup.cameras[i - 1] != nil then
@@ -237,7 +237,7 @@ function BR_Access_Cameras()
 		if SCP_895_STATUS != 0 and SCP_895_TIME < CurTime() then
 			return
 		end
-		for k,cgroup in pairs(MAPCONFIG.CAMERAS) do
+		for k,cgroup in pairs(MAPCONFIG.CAMERAS or {}) do
 			for i,v in ipairs(cgroup.cameras) do
 				if v.name == BR_CURRENT_CAMERA then
 					if cgroup.cameras[i + 1] != nil then
@@ -274,7 +274,6 @@ function BR_Access_Cameras()
 	exit_button.nclr = Color(255,255,255,180)
 	CAMERAS_EXIT_BUTTON = exit_button
 	exit_button.OnRemove = function()
-		CAMERAS_EXIT_BUTTON:Remove()
 		CAMERAS_EXIT_BUTTON = nil
 	end
 	exit_button.Paint = function(self, w, h)
@@ -304,11 +303,13 @@ function BR_Access_Cameras()
 			return
 		end
 		cameras_frame:Remove()
-		terminal_frame:SetVisible(true)
+		if IsValid(terminal_frame) then
+			terminal_frame:SetVisible(true)
+		end
 		ResetSCP895()
 	end
 	
-	for i,v in ipairs(MAPCONFIG.CAMERAS) do
+	for i,v in ipairs(MAPCONFIG.CAMERAS or {}) do
 		local group_button = vgui.Create("DButton", cameras_frame)
 		group_button:SetPos(12, 4 + ((i - 1) * top_panel_h))
 		surface.SetFont("BR_CAMERAS_MAIN")

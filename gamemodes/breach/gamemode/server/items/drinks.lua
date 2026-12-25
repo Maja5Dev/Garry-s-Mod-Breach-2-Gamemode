@@ -22,6 +22,8 @@ local function add_drink(class, name, model, thirst, hunger)
 			end
 
 			timer.Create("drinkuse" .. pl:SteamID64(), delay, 1, function()
+				if !IsValid(pl) or !pl:Alive() or pl:IsSpectator() then return end
+
 				pl:AddThirst(-thirst)
 				if hunger then
 					pl:AddHunger(-hunger)
@@ -62,6 +64,8 @@ local function add_alcohol(class, name, model, thirst, hunger)
 			local delay = 0.1
 
 			timer.Create("drinkuse" .. pl:SteamID64(), delay, 1, function()
+				if !IsValid(pl) or !pl:Alive() or pl:IsSpectator() then return end
+
 				pl:AddThirst(-thirst)
 				if hunger then
 					pl:AddHunger(-hunger)

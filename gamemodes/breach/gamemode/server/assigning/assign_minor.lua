@@ -203,7 +203,7 @@ function assign_system.Assign_ISDagent(ply)
 	end
 
 	--ply:SetNWInt("br_support_team", SUPPORT_FOUNDATION)
-	ply.br_support_team = SUPPORT_CI
+	ply.br_support_team = SUPPORT_FOUNDATION
 	Post_Assign(ply)
 	ply.DefaultWeapons = {"br_hands"}
 	ply.canEscape = false

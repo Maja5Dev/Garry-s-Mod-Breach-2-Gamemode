@@ -4,7 +4,7 @@ function BR_GetUniqueCharID()
 	local highest_char_id = br_last_char_id_used
 
 	for i,v in ipairs(player.GetAll()) do
-		if v.charid > highest_char_id then
+		if v.charid and v.charid > highest_char_id then
 			highest_char_id = v.charid
 		end
 	end
@@ -33,7 +33,7 @@ function C4BombExplode(ent, radius, damage, ply)
 			local endent = v
 			local dmgmul = 1
 
-			if v:IsDowned() then
+			if v:IsDowned() and IsValid(v.Body) then
 				endpos = v.Body:GetPos()
 				endent = v.Body
 			end
@@ -80,15 +80,15 @@ function C4BombExplode(ent, radius, damage, ply)
 		end
 	end
 
-	if ent:GetClass() == "item_c4" then
+	if ent:GetClass() == "item_c4" and IsValid(ply) then
 		local dmginfo = DamageInfo()
 		dmginfo:SetDamage(damage)
 		dmginfo:SetAttacker(ply)
 		dmginfo:SetInflictor(ent)
 		dmginfo:SetDamageType(DMG_BLAST)
 
-		v:SetVelocity((v:GetPos() - ent:GetPos()):Angle():Forward() * 400)
-		v:TakeDamageInfo(dmginfo)
+		ply:SetVelocity((ply:GetPos() - ent:GetPos()):Angle():Forward() * 400)
+		ply:TakeDamageInfo(dmginfo)
 	end
 	
 	util.Effect("Explosion", effect, true, true)
@@ -106,6 +106,10 @@ local function reapply_body_info(ent, new)
 	if ent.IsStartingCorpse then
 		new.IsStartingCorpse = ent.IsStartingCorpse
 	end
+	if ent.scp035usedThisBody then
+		new.scp035usedThisBody = ent.scp035usedThisBody
+	end
+
 	if ent.Info.Time then
 		new:SetNWInt("DeathTime", ent.Info.Time)
 	end
@@ -192,6 +196,8 @@ function BR2_ReplaceRagdollModel(ent, model, skin, ply)
 			end
 		end
 	end)
+
+	return new
 end
 
 print("[Breach2] server/sv_misc.lua loaded!")

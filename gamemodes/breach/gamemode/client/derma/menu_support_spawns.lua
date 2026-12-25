@@ -1,5 +1,6 @@
 
 br_round_end_votes = 0
+br_round_end_votes_needed = nil
 
 function BR_SupportSpawnButtons()
     local size_mul = math.Clamp(ScrH() / 1080, 0.1, 1)
@@ -9,6 +10,10 @@ function BR_SupportSpawnButtons()
     local supsp_h = ScrH() - (32 * size_mul)
 
     local panel_color = Color(50, 50, 50, 200)
+
+    if IsValid(BR_SupportSpawns) then
+        BR_SupportSpawns:Remove()
+    end
 
 	BR_SupportSpawns = vgui.Create("DFrame")
     BR_SupportSpawns:SetSize(supsp_w, supsp_h)
@@ -74,7 +79,7 @@ function BR_SupportSpawnButtons()
         vote_button:SetText("")
         vote_button.Paint = function(self, w, h)
             draw.RoundedBox(0, 0, 0, w, h, panel_color)
-            local votes_needed = math.Round(#player.GetAll() * 0.75)
+            local votes_needed = br_round_end_votes_needed or math.max(1, math.floor(#player.GetAll() * 0.7))
             local text = ""
 
             if br_voted_for_round_end then
@@ -98,13 +103,6 @@ function BR_SupportSpawnButtons()
         end
     end
 
-    local has_mtf = false
-    for k,v in pairs(br2_support_spawns) do
-        if v[1] == "mtf" then
-            has_mtf = true
-        end
-    end
-    
     local function create_butts()
         local supsp_tab = {}
 
@@ -113,7 +111,7 @@ function BR_SupportSpawnButtons()
                 table.ForceInsert(supsp_tab, {nil, true})
             else
                 for k,v in pairs(br2_support_spawns) do
-                    if v[2] > 0 then
+                    if v[2] > 0 and supsp_tab1[v[1]] then
                         table.ForceInsert(supsp_tab, {v[1], supsp_tab1[v[1]][1], supsp_tab1[v[1]][2]})
                     end
                 end
@@ -181,7 +179,9 @@ function BR_SupportSpawnButtons()
                 if v[1] != nil and v[3] != nil then
                     v[3](v[1])
                     BR_SupportSpawns:Remove()
-                    BR_Scoreboard:Remove()
+                    if IsValid(BR_Scoreboard) then
+                        BR_Scoreboard:Remove()
+                    end
                 end
             end
             last_y = last_y + button_h + (8 * size_mul)

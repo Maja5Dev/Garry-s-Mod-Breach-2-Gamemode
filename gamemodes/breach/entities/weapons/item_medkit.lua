@@ -39,7 +39,7 @@ SWEP.Contents = {
 			end
 		end,
 		sv_effect = function(ply)
-			if canUseMedkit(ply) == false then return end
+			if canUseMedkit(ply) == false then return false end
 
 			if ply:Health() == ply:GetMaxHealth() and ply.br_isBleeding == false then
 				ply:BR2_ShowNotification("I don't need to use this right now.")
@@ -71,7 +71,7 @@ SWEP.Contents = {
 			end
 		end,
 		sv_effect = function(ply)
-			if canUseMedkit(ply) == false then return end
+			if canUseMedkit(ply) == false then return false end
 
 			if ply:Health() == ply:GetMaxHealth() then
 				ply:BR2_ShowNotification("I don't need to use this right now.")
@@ -99,7 +99,7 @@ SWEP.Contents = {
 			end
 		end,
 		sv_effect = function(ply)
-			if canUseMedkit(ply) == false then return end
+			if canUseMedkit(ply) == false then return false end
 
 			if ply:Health() == ply:GetMaxHealth() and !ply:IsOnFire() then
 				ply:BR2_ShowNotification("I don't need to use this right now.")
@@ -128,7 +128,7 @@ SWEP.Contents = {
 			end
 		end,
 		sv_effect = function(ply)
-			if canUseMedkit(ply) == false then return end
+			if canUseMedkit(ply) == false then return false end
 			
 			if ply:Health() == ply:GetMaxHealth() then
 				ply:BR2_ShowNotification("I don't need to use this right now.")
@@ -356,15 +356,22 @@ function SWEP:GetBetterOne()
 			end
 		end
 
-		if !table.Empty(non_zero) then
+		if #non_zero > 0 then
 			local rnd_non_zero_one = table.Random(non_zero)
-			local copytab = table.Copy(self.Contents)
-			table.RemoveByValue(copytab, rnd_non_zero_one)
+			local other_ones = {}
 
-			local rnd_other_one = table.Random(copytab)
+			for k,v in pairs(self.Contents) do
+				if v != rnd_non_zero_one then
+					table.ForceInsert(other_ones, v)
+				end
+			end
+
 			
-			rnd_non_zero_one.amount = rnd_non_zero_one.amount - 1
-			rnd_other_one.amount = rnd_other_one.amount + 1
+			if #other_ones > 0 then
+				local rnd_other_one = table.Random(other_ones)
+				rnd_non_zero_one.amount = rnd_non_zero_one.amount - 1
+				rnd_other_one.amount = rnd_other_one.amount + 1
+			end
 		end
 
 		return self
@@ -395,10 +402,12 @@ if SERVER then
 			if IsValid(wep) and wep:GetClass() == "item_medkit" then
 
 				if wep.Contents and wep.Contents[str] then
-					wep.Contents[str].amount = wep.Contents[str].amount - 1
+					if wep.Contents[str].amount < 1 then return end
 
 					local result = wep.Contents[str].sv_effect(ply)
 					if result == false then return end
+
+					wep.Contents[str].amount = wep.Contents[str].amount - 1
 
 					if wep.Contents[str].amount < 1 then
 						wep.Contents[str] = nil
@@ -423,7 +432,9 @@ else
 
 		if LocalPlayer():Alive() and LocalPlayer():IsSpectator() == false and LocalPlayer().br_role != ROLE_SCP_049 then
 			if IsValid(wep) and wep:GetClass() == "item_medkit" then
-				wep.Contents[str].cl_after(wep)
+				if wep.Contents[str] then
+					wep.Contents[str].cl_after(wep)
+				end
 			else
 				if IsValid(WeaponFrame) then
 					WeaponFrame:Remove()

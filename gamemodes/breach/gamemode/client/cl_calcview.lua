@@ -41,7 +41,7 @@ local function BreachSway(view, ply)
 	end
 
 	if math.abs(angadd) > 0.1 then
-		view.angles = angles + Angle(0, 0, angadd)
+		view.angles = view.angles + Angle(0, 0, angadd)
 	end
 	
 	return view

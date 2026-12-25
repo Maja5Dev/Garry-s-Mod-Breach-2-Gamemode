@@ -16,6 +16,11 @@ end
 
 net.Receive("br_take_outfit", function(len, ply)
 	if len < 256 and ply:Alive() and ply:IsSpectator() == false and istable(MAPCONFIG) then
+		if ply.cantChangeOutfit then
+			ply:PrintMessage(HUD_PRINTTALK, "You cannot change your outfit.")
+			return
+		end
+
 		local str_got = net.ReadString()
 
 		for k,v in pairs(MAPCONFIG.BUTTONS_2D.OUTFITTERS.buttons) do

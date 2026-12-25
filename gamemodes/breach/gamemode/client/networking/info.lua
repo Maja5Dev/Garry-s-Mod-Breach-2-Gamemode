@@ -5,7 +5,7 @@ function BR_AssignNotepadPlayers(dont_assign_local_player, old_notepad)
 		BR2_OURNOTEPAD.people = {}
 	end
 
-	if istable(old_notepad) then
+	if istable(old_notepad) and istable(old_notepad.people) then
 		-- add old people that arent in the new notepad
 		for _, pl_old in ipairs(old_notepad.people) do
 			local found = false
@@ -17,7 +17,7 @@ function BR_AssignNotepadPlayers(dont_assign_local_player, old_notepad)
 			end
 
 			if !found then
-				table.ForceInsert(BR2_OURNOTEPAD, pl_old)
+				table.ForceInsert(BR2_OURNOTEPAD.people, pl_old)
 			end
 		end
 
@@ -63,6 +63,9 @@ function BR_AssignNotepadPlayers(dont_assign_local_player, old_notepad)
 
 					pl.br_role = v.br_role
 					pl.br_team = v.br_team
+					if v.br_ci_agent then
+						pl.br_ci_agent = true
+					end
 					pl.health = v.health
 					pl.scp = v.scp
 				end
@@ -83,6 +86,7 @@ net.Receive("br_send_notepad", function(len)
 			v.br_showname = nil
 			v.br_role = nil
 			v.br_team = nil
+			v.br_ci_agent = false
 		end
 	end
 

@@ -132,10 +132,10 @@ notepad_system.UpdateNotepad = function(ply)
                 net.WriteTable(np)
             net.Send(ply)
         else
-            error("Notepad not found of player " .. ply:Nick())
+            devprint("Notepad not found of player " .. ply:Nick())
         end
     else
-        error("Tried to update notepad of invalid player " .. ply:Nick())
+        devprint("Tried to update notepad of invalid player " .. tostring(ply))
     end
 end
 

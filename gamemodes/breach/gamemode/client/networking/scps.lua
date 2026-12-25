@@ -86,5 +86,9 @@ end)
 
 net.Receive("br_scp173_mode", function(len)
 	local toggle = net.ReadBool()
-	LocalPlayer():GetActiveWeapon():ToggleFreeRoam(toggle)
+	local wep = LocalPlayer():GetWeapon("weapon_scp_173")
+
+	if IsValid(wep) and wep.ToggleFreeRoam then
+		wep:ToggleFreeRoam(toggle)
+	end
 end)

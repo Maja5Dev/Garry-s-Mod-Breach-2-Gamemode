@@ -113,7 +113,7 @@ function HandleTemperature()
 					end
 				end
 
-				if v.last_add_temp > 0 then
+				if (v.last_add_temp or 0) > 0 then
 					health_to_decrease = math.Round(health_to_decrease * 0.75)
 					next_temp_damage = next_temp_damage + 1
 				end

@@ -22,7 +22,8 @@ function player_meta:FormInfo(ply)
 
 	local sendteam = self.br_team
 
-	if ply and self.br_team == TEAM_CI and ply.br_ci_agent == true and self.br_team == TEAM_CI then
+	-- dont reveal spies to anyone outside of the Chaos Insurgency
+	if self.br_team == TEAM_CI and self.br_ci_agent == true and (ply == nil or ply.br_team != TEAM_CI) then
 		sendteam = TEAM_RESEARCHER
 	end
 
@@ -67,6 +68,7 @@ function player_meta:FirstSetup()
 
 		if disonnected_info != nil and istable(disonnected_info.br_support_spawns) then
 			self.br_support_spawns = disonnected_info.br_support_spawns
+			self.br_spawn_groups = disonnected_info.br_spawn_groups
 		else
 			self.br_support_spawns = {{"ci", 1}, {"scp_049_2", 1}}
 		end

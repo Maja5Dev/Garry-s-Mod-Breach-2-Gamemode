@@ -109,7 +109,6 @@ end
 
 local hide = {
 	CHudHealth = true,
-	CHudBattery = true,
 	CHudAmmo = true,
 	CHudBattery = true,
 	CHudCrosshair = true,

@@ -18,7 +18,7 @@ local function add_food(class, name, model, hunger, health)
 					end
 				end
 			else
-				if pl.br_thirst > 100 then
+				if pl.br_hunger > 100 then
 					pl:PrintMessage(HUD_PRINTTALK, "You are not hungry.")
 					return false
 				end

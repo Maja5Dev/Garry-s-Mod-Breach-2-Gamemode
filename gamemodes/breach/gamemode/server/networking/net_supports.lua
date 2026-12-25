@@ -26,14 +26,20 @@ local function teleportToSpawnpoint(ply)
 			end
 		end
 
-		ply:SetPos(table.Random(all_possible_spawns))
+		-- every spawn is taken, use any of them
+		if #all_possible_spawns == 0 then
+			all_possible_spawns = ply.br_spawn_groups
+		end
+
+		local spawn = table.Random(all_possible_spawns)
+		if isvector(spawn) then
+			ply:SetPos(spawn)
+		end
 	end
 end
 
 function default_support_spawn_human(ply)
 	ply:SetHealth(20)
-
-	ply.br_times_support_respawned = ply.br_times_support_respawned + 1
 	for i=1, math.Clamp(ply.br_times_support_respawned, 0, 3) do
 		ply.br_sanity = ply.br_sanity - 20
 	end
@@ -48,7 +54,7 @@ function default_support_spawn_human(ply)
 end
 
 net.Receive("br_support_spawn", function(len, ply)
-	if ply:IsSpectator() and CurTime() - ply.DeathTime > 30 then
+	if ply:IsSpectator() and istable(ply.br_support_spawns) and CurTime() - (ply.DeathTime or 0) > 30 then
 		local support_spawn = net.ReadString()
 
 		for k,v in pairs(ply.br_support_spawns) do
@@ -96,6 +102,20 @@ net.Receive("br_support_spawn", function(len, ply)
 						ply.dont_assign_items = true
 						ply.retrievingNotes = false
 						assign_system.Assign_Janitor(ply)
+						ply.br_team = TEAM_MINORSTAFF
+						default_support_spawn_human(ply)
+
+					elseif support_spawn == "engineer" then
+						ply.dont_assign_items = true
+						ply.retrievingNotes = false
+						assign_system.Assign_Engineer(ply)
+						ply.br_team = TEAM_MINORSTAFF
+						default_support_spawn_human(ply)
+
+					elseif support_spawn == "cont_spec" then
+						ply.dont_assign_items = true
+						ply.retrievingNotes = false
+						assign_system.Assign_ContSpec(ply)
 						ply.br_team = TEAM_MINORSTAFF
 						default_support_spawn_human(ply)
 

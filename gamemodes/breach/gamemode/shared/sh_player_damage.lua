@@ -144,15 +144,15 @@ function GM:ScalePlayerDamage(victim, hitgroup, dmginfo)
 	end
 	
 	if hitgroup == HITGROUP_HEAD then
-		dmg_mul = dmg_mul * math.random(1.5, 2.5)
+		dmg_mul = dmg_mul * math.Rand(1.5, 2.5)
 
 		if victim:CheckAttachmentSlot("eyes") or victim:CheckAttachmentSlot("head") or victim:CheckAttachmentSlot("face") then
 			if HasGasmaskOn(victim) then
 				dmg_mul = 0.3
 				RemoveGasmask(victim)
 
-				local wep = ply:GetWeapon("item_gasmask")
-				local wep2 = ply:GetWeapon("item_gasmask2")
+				local wep = victim:GetWeapon("item_gasmask")
+				local wep2 = victim:GetWeapon("item_gasmask2")
 
 				if (IsValid(wep) and wep.Enabled == true) then
 					victim:StripWeapon("item_gasmask")
@@ -167,10 +167,10 @@ function GM:ScalePlayerDamage(victim, hitgroup, dmginfo)
 				dmg_mul = 0.3
 				RemoveNVG(victim)
 
-				local wep = ply:GetWeapon("item_nvg")
-				local wep2 = ply:GetWeapon("item_nvg2")
-				local wep3 = ply:GetWeapon("item_nvg3")
-				local wep4 = ply:GetWeapon("item_nvg_military")
+				local wep = victim:GetWeapon("item_nvg")
+				local wep2 = victim:GetWeapon("item_nvg2")
+				local wep3 = victim:GetWeapon("item_nvg3")
+				local wep4 = victim:GetWeapon("item_nvg_military")
 
 				if (IsValid(wep) and wep.Enabled == true) then
 					victim:StripWeapon("item_nvg")
@@ -190,16 +190,16 @@ function GM:ScalePlayerDamage(victim, hitgroup, dmginfo)
 		end
 		
 	elseif hitgroup == HITGROUP_LEFTARM then
-		dmg_mul = dmg_mul * math.random(0.8, 1)
+		dmg_mul = dmg_mul * math.Rand(0.8, 1)
 		
 	elseif hitgroup == HITGROUP_RIGHTARM then
-		dmg_mul = dmg_mul * math.random(0.8, 1)
+		dmg_mul = dmg_mul * math.Rand(0.8, 1)
 		
 	elseif hitgroup == HITGROUP_LEFTLEG then
-		dmg_mul = dmg_mul * math.random(0.8, 1)
+		dmg_mul = dmg_mul * math.Rand(0.8, 1)
 		
 	elseif hitgroup == HITGROUP_RIGHTLEG then
-		dmg_mul = dmg_mul * math.random(0.8, 1)
+		dmg_mul = dmg_mul * math.Rand(0.8, 1)
 	end
 	
 	-- Outfit damage scaling
@@ -247,6 +247,9 @@ function GM:ScalePlayerDamage(victim, hitgroup, dmginfo)
 
 					if math.random(0, 100) <= chances then
 						victim:SetDowned(dmginfo)
+						-- being downed replaces the damage, otherwise they could die right away
+						dmginfo:ScaleDamage(0)
+						return
 					end
 				end
 			else

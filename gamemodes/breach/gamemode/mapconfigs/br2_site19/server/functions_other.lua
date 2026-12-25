@@ -84,7 +84,7 @@ function MAP_GasLeak2()
 end
 
 function MAP_GasLeak3()
-	table.ForceInsert(MAPCONFIG.GAS_ZONES, {name = "gasleak2", pos1 = Vector(6052,6062,-7181), pos2 = Vector(5963,5732,-7019)})
+	table.ForceInsert(MAPCONFIG.GAS_ZONES, {name = "gasleak3", pos1 = Vector(6052,6062,-7181), pos2 = Vector(5963,5732,-7019)})
 	timer.Remove("GasLeak3")
 	timer.Create("GasLeak3", 5, 1, function()
 		for k,v in pairs(MAPCONFIG.GAS_ZONES) do

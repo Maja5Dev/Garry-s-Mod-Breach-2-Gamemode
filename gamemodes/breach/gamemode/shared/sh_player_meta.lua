@@ -235,7 +235,7 @@ function entity_meta:GetOutfit()
 end
 
 function player_meta:IsBackPackFull()
-	return #self.br_special_items > 10
+	return #self.br_special_items >= self:MaxBackpackSpaces()
 end
 
 function player_meta:MaxBackpackSpaces()

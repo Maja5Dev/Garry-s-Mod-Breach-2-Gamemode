@@ -1,5 +1,6 @@
 ﻿
 function BR_CheckRagdollPositions()
+	if !istable(MAPCONFIG.STARTING_CORPSES) then return end
 	for i,v in ipairs(MAPCONFIG.STARTING_CORPSES) do
 		local ragdoll_pos = nil
 
@@ -15,6 +16,7 @@ function BR_CheckRagdollPositions()
 
 		if ragdoll_pos == nil then
 			ErrorNoHaltWithStack("Corpse " .. i .. " doesn't have a position")
+			continue
 		end
 
 		local tr = util.TraceLine({

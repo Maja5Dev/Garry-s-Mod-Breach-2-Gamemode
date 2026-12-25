@@ -1,6 +1,5 @@
 
 if old_GetHoloSightReticle == nil and br2_tfa_fixed == nil then
-	old_GetHoloSightReticle = TFA.INS2.GetHoloSightReticle
 	br2_tfa_fixed = false
 
 	hook.Add("Tick", "BR2_TFA_FIXES", function()
@@ -10,6 +9,8 @@ if old_GetHoloSightReticle == nil and br2_tfa_fixed == nil then
 		end
 
 		if TFA and TFA.INS2 and isfunction(TFA.INS2.GetHoloSightReticle) then
+			old_GetHoloSightReticle = TFA.INS2.GetHoloSightReticle
+
 			function TFA.INS2.GetHoloSightReticle(sighttype, rel)
 				if rel == "yes" and sighttype == "sight_eotech" then
 					local data = {}
@@ -27,9 +28,8 @@ if old_GetHoloSightReticle == nil and br2_tfa_fixed == nil then
 				else
 					return old_GetHoloSightReticle(sighttype, rel)
 				end
-
-				return nil
 			end
+
 			br2_tfa_fixed = true
 		end
 	end)
@@ -41,7 +41,7 @@ if old_GetHoloSightReticle == nil and br2_tfa_fixed == nil then
 	end)
 
 	hook.Add("HUDWeaponPickedUp", "BR2_TFA_DEPLOY_FIX", function(wep)
-		if CLIENT and br2_tfa_fixed and isBreachWeapon(wep) and newWeapon.VElements then
+		if CLIENT and br2_tfa_fixed and isBreachWeapon(wep) and wep.VElements then
 			wep.VElements["sight_eotech_lens"] = TFA.INS2.GetHoloSightReticle("sight_eotech", "yes")
 		end
 	end)

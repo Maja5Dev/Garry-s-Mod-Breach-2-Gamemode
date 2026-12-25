@@ -83,7 +83,7 @@ end)
 
 net.Receive("br_get_special_items", function(len, ply)
 	net.Start("br_get_special_items")
-		net.WriteTable(ply.br_special_items)
+		net.WriteTable(ply.br_special_items or {})
 	net.Send(ply)
 end)
 
@@ -104,6 +104,34 @@ net.Receive("br_get_owned_devices", function(len, ply)
 end)
 
 
+local function can_pickup(ply, ent)
+	for k,v in pairs(BR2_ROLES_LOOT_LIMITS) do
+		if v.role_name == ply.br_role and v.disallow(ply, ent) then
+			ply:PrintMessage(HUD_PRINTTALK, "You cannot pick up this item.")
+			return false
+		end
+	end
+
+	return true
+end
+
+-- items that go into the backpack
+local function pickup_special_item(ply, ent)
+	if ply:IsBackPackFull() then
+		ply:PrintMessage(HUD_PRINTTALK, "Your inventory is full.")
+		return
+	end
+
+	for k,v in pairs(BR2_SPECIAL_ITEMS) do
+		if v.class == ent.SI_Class then
+			if v.func(ply, ent) == true then
+				ent:Remove()
+			end
+			return
+		end
+	end
+end
+
 net.Receive("br_pickup_item", function(len, ply)
 	if len < 700 and ply:Alive() and ply:IsSpectator() == false and !table.HasValue(BR2_ROLES_DISALLOWED_PICKUP_SITEMS, ply.br_role) then
 		local ent_got = net.ReadEntity()
@@ -119,34 +147,14 @@ net.Receive("br_pickup_item", function(len, ply)
 			if ent:GetNWBool("isDropped", false) == true and !IsValid(ent.Owner) then
 				if ent_got == ent then
 
-					for k2,v2 in pairs(BR2_ROLES_LOOT_LIMITS) do
-						if v2.role_name == ply.br_role then
-							if v2.disallow(ply, ent) then
-								ply:PrintMessage(HUD_PRINTTALK, "You cannot pick up this item.")
-								return
-							else
-								break
-							end
-						end
-					end
+					if !can_pickup(ply, ent) then return end
 
 					if isstring(ent.SI_Class) then
-						for k,v in pairs(BR2_SPECIAL_ITEMS) do
-							if ply:IsBackPackFull() then
-								ply:PrintMessage(HUD_PRINTTALK, "Your inventory is full.")
-								return
-							end
-
-							if v.class == ent.SI_Class then
-								local res = v.func(ply, ent) or false
-								if res == true then
-									ent:Remove()
-								end
-								return
-							end
-						end
+						pickup_special_item(ply, ent)
 						return
 					end
+
+					if !ent:IsWeapon() then return end
 
 					for k,v in pairs(ply:GetWeapons()) do
 						if v.Slot == ent.Slot then
@@ -156,6 +164,7 @@ net.Receive("br_pickup_item", function(len, ply)
 					end
 					
 					ply:PickupWeapon(ent)
+					return
 				end
 			end
 		end
@@ -163,6 +172,15 @@ net.Receive("br_pickup_item", function(len, ply)
 		local entf = ply:GetAllEyeTrace().Entity
 		if IsValid(entf) and entf:GetNWBool("isDropped", false) == true and !IsValid(entf.Owner) and entf:GetPos():Distance(ply:GetPos()) < 150 then
 			if ent_got == entf then
+				if !can_pickup(ply, entf) then return end
+
+				if isstring(entf.SI_Class) then
+					pickup_special_item(ply, entf)
+					return
+				end
+
+				if !entf:IsWeapon() then return end
+
 				for k,v in pairs(ply:GetWeapons()) do
 					if v.Slot == entf.Slot then
 						return
@@ -170,6 +188,7 @@ net.Receive("br_pickup_item", function(len, ply)
 				end
 
 				local new_ent = ply:Give(entf:GetClass())
+				if !IsValid(new_ent) then return end
 				if entf.Clip1 and entf:Clip1() > 0 then
 					new_ent:SetClip1(entf:Clip1())
 				end
@@ -194,6 +213,18 @@ end)
 
 concommand.Add("br_spawn_item", function(ply, cmd, args)
     if not IsValid(ply) or not ply:IsAdmin() then return end
+    if !isstring(args[1]) then
+        ply:PrintMessage(HUD_PRINTCONSOLE, "Usage: br_spawn_item <class>")
+        return
+    end
+
+    -- these two need to know what kind of a document or a cup to spawn
+    if args[1] == "document" then
+        args[1] = table.Random(BR2_DOCUMENTS).class
+    elseif args[1] == "cup" then
+        args[1] = "water"
+    end
+
     local item = special_item_system.GetItem(args[1])
 
 	if weapons.Get(args[1]) then
@@ -229,7 +260,7 @@ concommand.Add("br_spawn_item", function(ply, cmd, args)
 			local showname = ""
 
 			for k2,v2 in pairs(v.texts) do
-				if string.find(v2, args[1]) then
+				if string.find(string.lower(v2), string.lower(args[1]), 1, true) then
 					found = true
 					showname = v2
 					break
@@ -241,7 +272,7 @@ concommand.Add("br_spawn_item", function(ply, cmd, args)
 
 				local drinkdata = {
 					name = "Cup of " .. showname,
-					type = v.type
+					type = showname
 				}
 
 				item.drop(ply, drinkdata)

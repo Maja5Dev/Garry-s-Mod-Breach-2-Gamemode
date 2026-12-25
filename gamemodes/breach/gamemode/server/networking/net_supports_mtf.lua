@@ -50,6 +50,13 @@ function MTF_GetEvacInfo()
 end
 
 function br2_mtf_teams_add(ply, num)
+	if (num != 1 and num != 2) or !istable(ply.br_support_spawns) then return end
+
+	if !istable(MAPCONFIG.SPAWNS_MTF) or table.Count(MAPCONFIG.SPAWNS_MTF) == 0 then
+		ply:PrintMessage(HUD_PRINTTALK, "This map does not have any MTF spawns.")
+		return
+	end
+
 	if SafeFloatConVar("br2_time_mtf_spawn") > (CurTime() - br2_round_state_start) then
 		ply:PrintMessage(HUD_PRINTTALK, "MTF Support Spawns will be available in " .. math.Round(SafeFloatConVar("br2_time_mtf_spawn") - (CurTime() - br2_round_state_start)) .. " seconds")
 		return
@@ -140,7 +147,7 @@ function br2_mtf_teams_add(ply, num)
 				assign_system.Assign_MTF_NTF(pl_mtf)
 				pl_mtf.br_team = TEAM_MTF
 
-				local spawn = table.Random(mtf_spawns)
+				local spawn = BR_TakeRandomSpawn(mtf_spawns, mtf_spawn_tab.spawns)
 				pl_mtf:SetPos(spawn)
 
 				table.ForceInsert(pl_mtf.br_special_items, {class="flashlight_tactical"})
@@ -158,8 +165,6 @@ function br2_mtf_teams_add(ply, num)
 
 				local login, password = BR2_GenerateTerminalAuth(pl_mtf)
 				notepad_system.AddAutomatedInfo(pl_mtf, "Personal terminal account:\n - login: " .. login .. "\n - password: " .. password .. "\n")
-				
-				table.RemoveByValue(mtf_spawns, spawn)
 			end
 
 			-- Send info so they know eachother
@@ -180,11 +185,15 @@ function br2_mtf_teams_add(ply, num)
 
 				for i=1, 3 do
 					timer.Simple(0.4, function()
-						notepad_system.UpdateNotepad(mtf1)
+						if IsValid(mtf1) then
+							notepad_system.UpdateNotepad(mtf1)
+						end
 					end)
 				end
 
 				timer.Simple(0.5, function()
+					if !IsValid(mtf1) then return end
+
 					net.Start("br_update_own_info")
 						net.WriteString(mtf1.br_showname)
 						net.WriteString(mtf1.br_role)
@@ -207,7 +216,7 @@ function br2_mtf_teams_add(ply, num)
 				-- TEAM NAME
 				-- TEAM MEMBER NAMES
 				-- NUMBER OF SCPS ALIVE
-			net.Send(BR2_MTF_TEAMS[num])
+			net.Send(all_mtfs)
 			
 			BR2_MTF_TEAMS[num] = {}
 		else

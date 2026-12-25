@@ -14,7 +14,9 @@ if CLIENT then
 		local next_update = net.ReadFloat()
 		local wep = LocalPlayer():GetWeapon("item_nvg3")
 
-		if wep and istable(wep.DisplayEntities) then
+		if !IsValid(wep) then return end
+
+		if istable(wep.DisplayEntities) then
 			wep.DisplayEntities = tab
 		end
 

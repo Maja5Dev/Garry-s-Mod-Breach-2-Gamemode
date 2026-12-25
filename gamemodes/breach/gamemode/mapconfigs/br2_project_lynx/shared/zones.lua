@@ -29,7 +29,7 @@ MAPCONFIG.ZONES.LCZ = {
 			{"LCZ - Bunker", Vector(-6499,6661,-138), Vector(-5718,5216,-677)}
 		},
 		music 						= nil,
-		ambients 					= ambient_lcz,
+		ambients 					= BR_DEFAULT_AMBIENT_LCZ,
 		fog_enabled 				= true,
 		use_general_ambients 		= true,
 		color 						= Color(0,255,0,50),

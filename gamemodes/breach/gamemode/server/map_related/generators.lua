@@ -18,6 +18,7 @@ function Map_GeneratorOn()
 	if MAP_GENERATOR_4_ON then num_gen_enabled = num_gen_enabled + 1 end
 
 	if !primary_lights_enabled and num_gen_enabled > 1 then
+		primary_lights_enabled = true
 		net.Start("br_enable_primary_lights")
 		net.Broadcast()
 	end
@@ -44,11 +45,13 @@ function MAP_Generator_4()
 end
 
 function MAP_PrimaryLights_Enable()
+	primary_lights_enabled = true
 	net.Start("br_enable_primary_lights")
 	net.Broadcast()
 end
 
 function MAP_PrimaryLights_Disable()
+	primary_lights_enabled = false
 	net.Start("br_disable_primary_lights")
 	net.Broadcast()
 end

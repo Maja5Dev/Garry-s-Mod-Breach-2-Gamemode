@@ -26,10 +26,10 @@ healing_status = 0
 function DrawHealing()
 	if are_we_downed() then
 		if (last_revive_check + 1) > CurTime() then
-			healing_progress = math.Round(24*(last_revive_time/8))
+			healing_progress = math.Clamp(math.Round(24*(last_revive_time/8)), 0, 24)
 			healing_status = 2
 		else
-			healing_progress = math.Round(24*(body_health/100))
+			healing_progress = math.Clamp(math.Round(24*(body_health/100)), 0, 24)
 			healing_status = 1
 		end
 	else

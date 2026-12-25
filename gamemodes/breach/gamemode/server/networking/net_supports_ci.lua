@@ -37,6 +37,13 @@ end
 CI_NEEDED_TO_SPAWN = 3
 
 function br2_ci_teams_add(ply, num)
+	if (num != 1 and num != 2) or !istable(ply.br_support_spawns) then return end
+
+	if !istable(MAPCONFIG.SPAWNS_MTF) or table.Count(MAPCONFIG.SPAWNS_MTF) == 0 then
+		ply:PrintMessage(HUD_PRINTTALK, "This map does not have any CI spawns.")
+		return
+	end
+
 	if SafeFloatConVar("br2_time_ci_spawn") > (CurTime() - br2_round_state_start) then
 		ply:PrintMessage(HUD_PRINTTALK, "CI Support Spawns will be available in " .. math.Round(SafeFloatConVar("br2_time_ci_spawn") - (CurTime() - br2_round_state_start)) .. " seconds")
 		return
@@ -125,7 +132,7 @@ function br2_ci_teams_add(ply, num)
 				assign_system.Assign_CIsoldier(pl_ci)
 				pl_ci.br_team = TEAM_CI
 
-				local spawn = table.Random(ci_spawns)
+				local spawn = BR_TakeRandomSpawn(ci_spawns, ci_spawn_tab.spawns)
 				pl_ci:SetPos(spawn)
 
 				table.ForceInsert(pl_ci.br_special_items, {class="flashlight_tactical"})
@@ -136,8 +143,6 @@ function br2_ci_teams_add(ply, num)
 
 				-- Assign a new notepad and send the info from start of the round
 				notepad_system.AssignNewNotepad(pl_ci, false)
-				
-				table.RemoveByValue(ci_spawns, spawn)
 			end
 
 			-- Send info so they know eachother
@@ -154,11 +159,15 @@ function br2_ci_teams_add(ply, num)
 
 				for i=1, 3 do
 					timer.Simple(0.4, function()
-						notepad_system.UpdateNotepad(ci1)
+						if IsValid(ci1) then
+							notepad_system.UpdateNotepad(ci1)
+						end
 					end)
 				end
 
 				timer.Simple(0.5, function()
+					if !IsValid(ci1) then return end
+
 					net.Start("br_update_own_info")
 						net.WriteString(ci1.br_showname)
 						net.WriteString(ci1.br_role)
@@ -172,7 +181,7 @@ function br2_ci_teams_add(ply, num)
 			end
 
 			net.Start("br_ci_team_ready")
-			net.Send(BR2_CI_TEAMS[num])
+			net.Send(all_cis)
 			
 			BR2_CI_TEAMS[num] = {}
 		else
@@ -192,7 +201,7 @@ function br2_ci_teams_add(ply, num)
 end
 
 function br2_ci_teams_remove(ply)
-	br2_ci_teams_reset()
+	br2_ci_teams_check()
 
 	for k,v in pairs(BR2_CI_TEAMS) do
 		for k2, pl in pairs(v) do

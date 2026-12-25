@@ -72,6 +72,7 @@ function SWEP:NV_ON()
 
 	if SERVER then
 		self.Owner:EmitSound("breach2/items/nvg_on.wav")
+		AttachNVG(self.Owner)
 	end
 end
 
@@ -82,6 +83,7 @@ function SWEP:NV_OFF()
 
 	if SERVER then
 		self.Owner:EmitSound("breach2/items/nvg_ins_off.wav")
+		RemoveNVG(self.Owner)
 	end
 end
 

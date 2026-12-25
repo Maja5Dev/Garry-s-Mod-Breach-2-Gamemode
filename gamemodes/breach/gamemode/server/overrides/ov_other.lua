@@ -62,7 +62,7 @@ function GM:EntityTakeDamage(ent, dmginfo)
 
 					for k,v in pairs(player.GetAll()) do
 						if istable(v.startedReviving) and v.startedReviving[1] == ent then
-							v.startedReviving = nil
+							v:StopReviving()
 						end
 					end
 				end
@@ -76,11 +76,9 @@ end
 function GM:PlayerDisconnected(ply)
 	ply:ForceRemoveFlashlight()
 
-	for k,v in pairs(BR2_MTF_TEAMS) do
-		for k2,v2 in pairs(v) do
-			if v2 == ply then
-				table.RemoveByValue(v, ply)
-			end
+	for _,teams in pairs({BR2_MTF_TEAMS, BR2_CI_TEAMS}) do
+		for k,v in pairs(teams) do
+			table.RemoveByValue(v, ply)
 		end
 	end
 
@@ -89,7 +87,8 @@ function GM:PlayerDisconnected(ply)
 	end
 
 	round_system.disconnected_players[ply:SteamID64()] = {
-		support_spawns = ply.br_support_spawns,
+		br_support_spawns = ply.br_support_spawns,
+		br_spawn_groups = ply.br_spawn_groups,
 	}
 end
 

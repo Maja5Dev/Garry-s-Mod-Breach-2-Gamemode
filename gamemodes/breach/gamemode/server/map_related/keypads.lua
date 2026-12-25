@@ -72,12 +72,13 @@ local allowed_button_classes = {
 
 function BR_DEFAULT_MAP_Organize_Keypads()
 	if istable(MAPCONFIG.BUTTONS) then
+		local button_ents = {}
 		for i,butt in ipairs(MAPCONFIG.BUTTONS) do
 			local button_found = false
 			for k,v in pairs(ents.GetAll()) do
 				if ((isstring(butt.ent_name) and butt.ent_name == v:GetName()) or
 					(v:GetPos() == butt.pos) or
-					(v:GetPos():Distance(butt.pos) < 3)) and table.HasValue(allowed_button_classes, v:GetClass())
+					(isvector(butt.pos) and v:GetPos():Distance(butt.pos) < 3)) and table.HasValue(allowed_button_classes, v:GetClass())
 				then
 					if butt.ent_name then
 						devprint("Found a button with name (" .. butt.ent_name .. ")")
@@ -92,7 +93,7 @@ function BR_DEFAULT_MAP_Organize_Keypads()
 			end
 
 			if button_found == false then
-				ErrorNoHaltWithStack("Button not found", i, butt.pos)
+				ErrorNoHaltWithStack("Button not found " .. i .. " " .. tostring(butt.pos))
 			end
 		end
 	else

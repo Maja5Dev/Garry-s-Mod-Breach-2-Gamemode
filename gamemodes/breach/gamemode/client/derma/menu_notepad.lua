@@ -50,7 +50,7 @@ local notepad_pages = {
 			player_list:SetDataHeight(ScreenScale(13))
 			*/
 			
-			if istable(notepad_info.people) then
+			if istable(notepad_info.people) and notepad_info.people[1] then
 				local people_copy = table.Copy(notepad_info.people)
 				local known_people_sorted = {}
 				local known_people_sorted_ci = {}
@@ -682,11 +682,11 @@ function BR_ShowNotepad(notepad_info)
 	BR_Scoreboard.startTime = SysTime() - 2
 	BR_Scoreboard.IsNotepad = true
 	BR_Scoreboard.Paint = function(self, w, h)
-		if IsValid(BR_SupportSpawns) then
-			--draw.RoundedBox(0, 0, 0, w, h, Color(255, 0, 255, 50))
-			--Derma_DrawBackgroundBlur(self, self.startTime)
-			if input.IsKeyDown(KEY_ESCAPE) then
-				BR_Scoreboard:Remove()
+		if input.IsKeyDown(KEY_ESCAPE) then
+			gui.HideGameUI()
+			self:Remove()
+
+			if IsValid(BR_SupportSpawns) then
 				BR_SupportSpawns:Remove()
 			end
 		end
@@ -703,7 +703,7 @@ function BR_ShowNotepad(notepad_info)
 
 	local panel_top = vgui.Create("DPanel", BR_Scoreboard)
 	panel_top:SetPos(0, 0)
-	panel_top:SetSize(scrw1, 45)
+	panel_top:SetSize(scrw, 45)
 	panel_top.Paint = function(self, w, h)
 		--draw.RoundedBox(0, 0, 0, w, h, Color(255, 255, 255, 50))
 		/*

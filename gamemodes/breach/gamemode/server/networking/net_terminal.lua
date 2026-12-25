@@ -20,8 +20,8 @@ net.Receive("br_use_terminal_function", function(len, ply)
 
 				-- look through global settings
 				for k2, v2 in pairs(BR2_SPECIAL_TERMINAL_SETTINGS) do
-					if v2.class == str_got then
-						if v2.canUse(ply) then
+					if v2.class == str_got and v2.global then
+						if !isfunction(v2.canUse) or v2.canUse(ply) then
 							v2.server.func(ply)
 							return
 						end
@@ -77,7 +77,6 @@ net.Receive("br_open_terminal", function(len, ply)
 	local loginInfo = nil
 	for _,logintab in pairs(round_system.logins) do
 		if (login == logintab.login and password == logintab.password) or (login == "p" and logintab.ply == ply) then
-			logged = true
 			loginInfo = logintab
 		end
 	end
@@ -85,7 +84,7 @@ net.Receive("br_open_terminal", function(len, ply)
 	if loginInfo == nil then
 		net.Start("br_open_terminal")
 			net.WriteBool(false)
-			net.WriteString("")
+			net.WriteTable({})
 			net.WriteTable({})
 			net.WriteTable({})
 		net.Send(ply)
@@ -128,7 +127,7 @@ net.Receive("br_open_terminal", function(len, ply)
 	
 	net.Start("br_open_terminal")
 		net.WriteBool(false)
-		net.WriteString("")
+		net.WriteTable({})
 		net.WriteTable({})
 		net.WriteTable({})
 	net.Send(ply)

@@ -11,7 +11,7 @@ end
 
 local function LoginExists(login)
     for _, entry in ipairs(round_system.logins) do
-        if entry[1] == login then
+        if entry.login == login then
             return true
         end
     end
