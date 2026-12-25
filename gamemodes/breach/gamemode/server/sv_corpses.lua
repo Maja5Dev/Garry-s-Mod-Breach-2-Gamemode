@@ -1,13 +1,13 @@
 
 function CreateRagdollPL(victim, attacker, dmgtype, distance)
 	if not IsValid(victim) then
-		error("CreateRagdollPL null victim", rag)
+		error("CreateRagdollPL null victim")
 		return NULL
 	end
 
 	local rag = ents.Create("prop_ragdoll")
 	if IsValid(rag) == false then
-		error("CreateRagdollPL null ragdoll", rag)
+		error("CreateRagdollPL null ragdoll")
 		return NULL
 	end
 
@@ -145,7 +145,7 @@ function CreateRagdollPL(victim, attacker, dmgtype, distance)
 	end
 
 	victim.Body = rag
-	return tag
+	return rag
 end
 
 function ApplyCorpseInfo(ent, info, blood)
@@ -168,7 +168,9 @@ function ApplyCorpseInfo(ent, info, blood)
 			bone_tab = random_pos.bones
 		end
 
-		ent:SetPos(ragdoll_pos)
+		if ragdoll_pos then
+			ent:SetPos(ragdoll_pos)
+		end
 		ent:SetAngles(Angle(0,0,0))
 		ent:SetVelocity(Vector(0,0,0))
 
@@ -176,7 +178,7 @@ function ApplyCorpseInfo(ent, info, blood)
 		for i=0, num do
 			local bone = ent:GetPhysicsObjectNum(i)
 
-			if IsValid(bone) and istable(bone_tab[i]) then
+			if IsValid(bone) and istable(bone_tab) and istable(bone_tab[i]) then
 				bone:SetPos(bone_tab[i].pos)
 				bone:SetAngles(bone_tab[i].ang)
 				bone:SetVelocity(Vector(0,0,0))

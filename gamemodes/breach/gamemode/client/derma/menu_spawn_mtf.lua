@@ -277,16 +277,19 @@ function BR_OpenMTFMenu()
 
     --our_team = {Entity(1), Entity(2), Entity(3), Entity(4)}
     br_our_mtf_frame.Paint = function(self, w, h)
+        local our_team = nil
+
         for i,v in ipairs(BR2_MTF_TEAMS) do
             for k,pl in pairs(v) do
                 if pl == LocalPlayer() then
-                    found_ourselves = true
                     our_team = v
                     br_our_team_num = i
                 end
             end
         end
         
+        if our_team == nil then return end
+
         draw.RoundedBox(0, 0, 0, w, h, Color(25, 25, 25, 200))
         draw.Text({
             text = "MTF Team "..br_our_team_num.."",

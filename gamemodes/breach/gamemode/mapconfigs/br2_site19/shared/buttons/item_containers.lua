@@ -1,6 +1,6 @@
 
 MAPCONFIG.BUTTONS_2D.ITEM_CONTAINERS = {
-	mat = button_icons.scpu,
+	mat = br_default_button_icons.scpu,
 	on_open = function(button)
 		TryToOpenContainer(button)
 	end,
@@ -513,7 +513,7 @@ MAPCONFIG.BUTTONS_2D.ITEM_CONTAINERS = {
 }
 
 MAPCONFIG.BUTTONS_2D.ITEM_CONTAINERS_CRATES = {
-	mat = button_icons.scpu_locks,
+	mat = br_default_button_icons.scpu_locks,
 	on_open = function(button)
 		TryToOpenCrate(button)
 	end,

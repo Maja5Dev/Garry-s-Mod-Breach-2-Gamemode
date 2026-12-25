@@ -69,6 +69,12 @@ net.Receive("br_round_prepstart", function(len)
 		{},
 		{}
 	}
+	BR2_CI_TEAMS = {
+		{},
+		{},
+		{},
+		{}
+	}
 	br2_notepad_own_notes = {}
 	br2_lastPositions = {}
 	br2_last_escape = 0
@@ -78,6 +84,7 @@ net.Receive("br_round_prepstart", function(len)
 	br2_is_bleeding = false
 	lastzone = nil
 	br_round_end_votes = 0
+	br_round_end_votes_needed = nil
 	temprature_strongness = 0
 	temprature_strongness = 0
 	br_voted_for_round_end = false
@@ -98,11 +105,9 @@ end)
 
 net.Receive("br_round_info", function(len)
 	local int1 = net.ReadInt(8)
-	local int2 = net.ReadInt(16)
-	local int3 = net.ReadInt(16)
 	game_state = int1
-	br2_round_state_end = int2
-	br2_round_state_start = int3
+	br2_round_state_end = net.ReadFloat()
+	br2_round_state_start = net.ReadFloat()
 end)
 
 net.Receive("br_vote_round_end", function(len)

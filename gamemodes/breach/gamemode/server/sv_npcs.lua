@@ -28,6 +28,16 @@ local function checkForPlayerSCP(npcclass)
 end
 
 npc_timer_num = 0
+local npc_timers = {}
+
+-- Timers from the last round shouldn't spawn anything in the new one
+hook.Add("BR2_PreparingStart", "BR2_RemoveNPCSpawnTimers", function()
+	for k,v in pairs(npc_timers) do
+		timer.Remove(v)
+	end
+	npc_timers = {}
+end)
+
 function BR_SpawnMapNPCTimer(npcclass, zone, in_time, lock_spawns)
     local player_check = checkForPlayerSCP(npcclass)
     if player_check == false then return false end
@@ -43,6 +53,7 @@ function BR_SpawnMapNPCTimer(npcclass, zone, in_time, lock_spawns)
         end
 	end)
 
+    table.ForceInsert(npc_timers, timer_name)
     npc_timer_num = npc_timer_num + 1
 end
 
@@ -183,7 +194,7 @@ local nextNPCTeleport = 0
 function TrackNPCs()
 	if GetConVar("br2_enable_npcs"):GetBool() == false or
         round_system.current_scenario.disable_npc_spawning == true or
-        !game_state == GAMESTATE_ROUND or
+        game_state != GAMESTATE_ROUND or
         CurTime() < nextNPCTeleport or
         CurTime() < nextTrack
     then return end
@@ -197,7 +208,7 @@ function TrackNPCs()
             local forbidden = false
 
             for forbiddenname, forbiddennamev in pairs(BR_NO_TELEPORT_NPCS) do
-                if string.find(ent:GetClass(), forbiddenname) then
+                if string.find(ent:GetClass(), forbiddenname, 1, true) then
                     forbidden = true
                 end
             end
@@ -216,7 +227,7 @@ function TrackNPCs()
 		local player_nearby1 = false
 
 		for _,pl in pairs(player.GetAll()) do
-			if pl:Alive() and pl:IsSpectator() == false and pl:Team() != TEAM_SCP and
+			if pl:Alive() and pl:IsSpectator() == false and pl.br_team != TEAM_SCP and
 				(isVisible(pl, ent:GetPos()) or pl:GetPos():Distance(ent:GetPos()) < 900) then
 				-- Player is nearby the NPC and can see it, so we don't need to move it
                 --Entity(1):PrintMessage(HUD_PRINTTALK, tostring(ent) .. " is near " .. tostring(pl) .. ", not moving." .. CurTime() .. "")
@@ -230,10 +241,10 @@ function TrackNPCs()
 		-- No players nearby, so we need to move the NPC
 		local available_positions = {}
 
-        local spawns = MAPCONFIG.RANDOM_NPC_SPAWNS
+        local spawns = MAPCONFIG.RANDOM_NPC_SPAWNS or {}
 
         if ent.lockedNPCSpawns then
-            spawns = {MAPCONFIG[ent.lockedNPCSpawns]}
+            spawns = {ent.lockedNPCSpawns}
         end
 
 		for _,pos_group in pairs(spawns) do
@@ -294,6 +305,9 @@ function TrackNPCs()
             if ent.loco then
                 ent.loco:ClearStuck()
             end
+
+            -- the global cooldown has started, no more teleports for now
+            return
 		end
 	end
 end

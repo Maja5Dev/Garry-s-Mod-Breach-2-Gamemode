@@ -21,6 +21,10 @@ registerHandsAction("pickup_bomb", {
 
         if IsValid(tr_ent) and tr_ent:GetClass() == "br2_c4_charge" and tr_ent:GetPos():Distance(ply:GetPos()) < 150 then
             local bomb = ply:Give("item_c4")
+            if !IsValid(bomb) then
+                ply:PrintMessage(HUD_PRINTTALK, "You cannot pick up the bomb right now.")
+                return
+            end
             bomb.isArmed = tr_ent.isArmed
             bomb.Activated = tr_ent.Activated
             bomb.Timer = tr_ent.Timer

@@ -27,7 +27,8 @@ function GM:DoPlayerDeath(ply, attacker, dmginfo)
 
 		ply.backupLastPlayerInfo = ply:CopyPlayerInfo()
 
-		if ply.isTheOne == true and pl.br_times_support_respawned < 3 then
+		if ply.isTheOne == true and ply.br_times_support_respawned < 3 then
+			ply:RemoveAttachmentModels()
 			ply:SendLua('surface.PlaySound("breach2/save1.ogg")')
 			return
 		end
@@ -155,6 +156,7 @@ function GM:PlayerDeathThink(pl)
 	-- Respawning D-9341
 	if pl.isTheOne == true and pl.br_times_support_respawned < 3 then
 		local old_showname = pl.br_showname
+		local times_respawned = pl.br_times_support_respawned
 
 		if IsValid(pl.LastBody) then
 			pl.LastBody:Remove()
@@ -166,7 +168,7 @@ function GM:PlayerDeathThink(pl)
 		pl.br_showname = old_showname
 		pl.isTheOne = true
 
-		pl.br_times_support_respawned = pl.br_times_support_respawned + 1
+		pl.br_times_support_respawned = times_respawned + 1 -- assigning resets it
 		
 		for i=1, math.Clamp(pl.br_times_support_respawned, 0, 4) do
 			pl:AddSanity(-15)

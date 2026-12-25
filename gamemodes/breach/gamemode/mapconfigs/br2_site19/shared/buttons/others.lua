@@ -1,6 +1,6 @@
 
 MAPCONFIG.BUTTONS_2D.HIDING_CLOSETS = {
-	mat = button_icons.scu_hiding,
+	mat = br_default_button_icons.scu_hiding,
 	on_open = function(button)
 		TryToHideInCloset(button)
 	end,
@@ -128,7 +128,7 @@ MAP_SCP_294_Coins = 0
 br_next_radio_play = 0
 
 MAPCONFIG.BUTTONS_2D.SIMPLE = {
-	mat = button_icons.scpu,
+	mat = br_default_button_icons.scpu,
 	on_open = function(button)
 		SimpleButtonUse(button)
 	end,
@@ -185,7 +185,7 @@ MAPCONFIG.BUTTONS_2D.SIMPLE = {
 }
 
 MAPCONFIG.BUTTONS_2D.SODAMACHINES = {
-	mat = button_icons.scpu,
+	mat = br_default_button_icons.scpu,
 	on_open = function(button)
 		SodaMachineUse(button)
 	end,

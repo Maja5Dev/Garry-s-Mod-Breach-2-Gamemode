@@ -148,6 +148,9 @@ end)
 
 local oldScrW = ScrW()
 local function create_proper_chat_frame(size_w, size_h)
+	if IsValid(chat_frame) then
+		chat_frame:Remove()
+	end
 	chat_frame = vgui.Create("DFrame")
 	chat_frame:ShowCloseButton(false)
 	chat_frame:SetSizable(false)
@@ -248,7 +251,7 @@ function BR_CreateChatFrame(pop_up)
 		
 		if string.Trim(txt) != "" then
 			table.ForceInsert(our_messages, txt)
-			LocalPlayer():ConCommand("say "..txt)
+			RunConsoleCommand("say", txt)
 		end
 		chat_input_panel:SetText("")
 	end
@@ -358,10 +361,12 @@ function chat.AddText(...)
 				chat_frame.textPanel:InsertColorChange(obj.r, obj.g, obj.b, 255)
 			elseif type(obj) == "string" then
 				chat_frame.textPanel:AppendText(obj)
-			elseif obj:IsPlayer() then
+			elseif isentity(obj) and IsValid(obj) and obj:IsPlayer() then
 				local col = GAMEMODE:GetTeamColor(obj)
 				chat_frame.textPanel:InsertColorChange(col.r, col.g, col.b, 255)
 				chat_frame.textPanel:AppendText(obj:Nick())
+			else
+				chat_frame.textPanel:AppendText(tostring(obj))
 			end
 		end
 
@@ -375,8 +380,11 @@ function chat.AddText(...)
 				elseif type(obj) == "string" then
 					table.ForceInsert(whole_text, {obj, next_color})
 					next_color = Color(255,255,255,255)
-				elseif obj:IsPlayer() then
+				elseif isentity(obj) and IsValid(obj) and obj:IsPlayer() then
 					table.ForceInsert(whole_text, {obj:Nick(), GAMEMODE:GetTeamColor(obj)})
+					next_color = Color(255,255,255,255)
+				else
+					table.ForceInsert(whole_text, {tostring(obj), next_color})
 					next_color = Color(255,255,255,255)
 				end
 			end
@@ -386,6 +394,8 @@ function chat.AddText(...)
 			end
 		end
 		chat_frame.textPanel:AppendText("\n")
+	else
+		oldAddText(...)
 	end
 end
 

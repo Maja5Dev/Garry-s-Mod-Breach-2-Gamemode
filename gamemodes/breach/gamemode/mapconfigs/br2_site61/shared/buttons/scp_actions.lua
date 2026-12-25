@@ -125,7 +125,7 @@ MAPCONFIG.SCP_ACTIONS = {
         sv_acton = function(ply)
             local pos = Vector(1871, 1277, -7163)
 
-            if !ent173:CanMove(pos) then
+            if !ply:GetActiveWeapon():CanWeMoveTo(pos) then
                 ply:BR2_ShowNotification("You cannot move to that position")
                 return
             end

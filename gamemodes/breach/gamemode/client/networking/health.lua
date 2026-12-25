@@ -1,7 +1,9 @@
 ﻿
+local next_blood_sound = 0
+
 net.Receive("br_end_reviving", function(len)
 	local is_alive = net.ReadBool()
-	if is_alive == false then
+	if is_alive == false and IsValid(last_body) then
 		last_body.Pulse = true
 	end
 end)
@@ -15,6 +17,8 @@ net.Receive("br_end_checking_pulse", function(len)
 	local isAlive = net.ReadBool()
 	local isValidPlayerCorpse = net.ReadBool()
 
+	if !IsValid(last_body) then return end
+
 	last_body.isValidPlayerCorpse = isValidPlayerCorpse
 	
 	if isAlive == true and isValidPlayerCorpse then
@@ -27,6 +31,9 @@ end)
 
 net.Receive("br_check_pulse", function(len)
 	local isAlive = net.ReadBool()
+
+	if !IsValid(last_body) then return end
+
 	if isAlive == true then
 		last_body.Pulse = CurTime()
 	else
@@ -41,7 +48,6 @@ net.Receive("br_player_downed", function(len)
 	next_blood_sound = CurTime() + 4
 end) 
 
-local next_blood_sound = 0
 net.Receive("br_update_health_state", function(len)
 	body_health = net.ReadInt(8)
 	last_health_check = CurTime()

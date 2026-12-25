@@ -238,8 +238,8 @@ end
 
 local player_meta = FindMetaTable("Player")
 function player_meta:UnDownPlayerAsZombie(healer)
-	if self.Body == nil then
-		error("Body in UnDownPlayerAsZombie is nil " .. self.br_team .. " " .. self.br_role)
+	if !IsValid(self.Body) then
+		error("Body in UnDownPlayerAsZombie is not valid " .. tostring(self.br_team) .. " " .. tostring(self.br_role))
 	end
 
 	self.DefaultWeapons = {"weapon_scp_049_2"}
@@ -268,8 +268,8 @@ function player_meta:UnDownPlayerAsZombie(healer)
 
 	net.Start("br_update_own_info")
 		net.WriteString(self.br_showname)
-		net.WriteString(lpi.BreachRole)
-		net.WriteInt(TEAM_ALIVE, 8)
+		net.WriteString(ROLE_SCP_049_2)
+		net.WriteInt(TEAM_SCP, 8)
 		net.WriteBool(false)
 		net.WriteBool(true)
 	net.Send(self)
@@ -279,6 +279,10 @@ function player_meta:UnDownPlayerAsZombie(healer)
 	self:SetNoDraw(false)
 	self:UnSpectate()
 	self:Spawn()
+
+	-- spawning resets the health
+	self:SetMaxHealth(200)
+	self:SetHealth(200)
 
 	shared0492assign(self)
 

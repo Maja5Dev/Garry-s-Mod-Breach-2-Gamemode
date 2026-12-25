@@ -4,6 +4,11 @@ function IsRoundTimeProgress(progress)
 end
 
 round_system = {}
+round_system.logins = {}
+round_system.eventlog = {}
+round_system.disconnected_players = {}
+round_system.lcz_decontaminated = false
+round_system.voted_end = false
 round_system.current_scenario = BREACH_SCENARIOS[1]
 round_system.current_names = table.Copy(round_system.current_scenario.name_list)
 round_system.commotion_sounds = {}
@@ -44,10 +49,24 @@ round_system.ThreatLevel = function()
 	return threat_level
 end
 
+-- Returns a random spawn and removes it from the list, refills the list when it runs out
+function BR_TakeRandomSpawn(spawns, all_spawns)
+	if #spawns == 0 then
+		table.Add(spawns, all_spawns)
+	end
+
+	local spawn = table.Random(spawns)
+	table.RemoveByValue(spawns, spawn)
+
+	return spawn
+end
+
 round_system.AlreadyAnnouncedMTF = false
+
 round_system.Force_MTF_Spawn = function()
 	round_system.Next_MTF_Spawn = CurTime() + math.random(40,320)
-	local mtf_spawns = table.Random(table.Copy(MAPCONFIG.SPAWNS_MTF)).spawns
+	local all_mtf_spawns = table.Random(MAPCONFIG.SPAWNS_MTF).spawns
+	local mtf_spawns = table.Copy(all_mtf_spawns)
 	
 	print("Mobile Task Force FORCE Spawned")
 	local all_mtfs = {}
@@ -61,7 +80,7 @@ round_system.Force_MTF_Spawn = function()
 
 	for k,v in pairs(player.GetAll()) do
 		if v:IsSpectator() then
-			local spawn = table.Random(mtf_spawns)
+			local spawn = BR_TakeRandomSpawn(mtf_spawns, all_mtf_spawns)
 
 			v.br_team = TEAM_MTF
 			v.charid = BR_GetUniqueCharID()
@@ -85,7 +104,6 @@ round_system.Force_MTF_Spawn = function()
 			end
 
 			table.ForceInsert(all_mtfs, v)
-			table.RemoveByValue(mtf_spawns, spawn)
 		end
 	end
 
@@ -138,14 +156,29 @@ round_system.GiveInformation = function()
 	end
 end
 
+-- The list of roles for a number of players, some scenarios have a separate list for every player count
+round_system.GetRoleList = function(player_count)
+	local role_list = round_system.current_scenario.role_list
+
+	if istable(role_list.roles) then
+		return role_list.roles
+	end
+
+	return role_list[math.Clamp(player_count, 1, #role_list)].roles
+end
+
 round_system.AssignPlayers = function()
 	devprint("assigning players...")
 	local assign_time = CurTime()
 	local all_players = table.Copy(player.GetAll())
 
 	local all_roles = {}
-	for i=1, #all_players do
-		local role = round_system.current_scenario.role_list.roles[i]
+	local role_list = round_system.GetRoleList(#all_players)
+	local player_count = #all_players
+
+	for i=1, player_count do
+		-- start from the beginning of the list if there are more players than roles
+		local role = role_list[((i - 1) % #role_list) + 1]
 
 		if role.assign_function == nil or assign_system[role.assign_function] == nil then
 			Error("Role " .. role.class .. "(" .. i .. ")" .. " has no assign_function!")
@@ -157,16 +190,15 @@ round_system.AssignPlayers = function()
 	local tab_players_roles = {}
 
 	-- For debugging or giving someone a specific role
-	for _,pl in pairs(all_players) do
+	for _,pl in pairs(table.Copy(all_players)) do
 		if pl.forcerole then
 			local found = false
 
 			for k,v in pairs(all_roles) do
 				if pl.forcerole == k or pl.forcerole == v.class then
-					role = v
 					found = true
-					table.ForceInsert(tab_players_roles, {pl, role})
-					table.RemoveByValue(all_roles, role)
+					table.ForceInsert(tab_players_roles, {pl, v})
+					table.RemoveByValue(all_roles, v)
 					table.RemoveByValue(all_players, pl)
 					break
 				end
@@ -197,13 +229,10 @@ round_system.AssignPlayers = function()
 
 	local researcher_num = 0
 
-	local i = 1
-	for k,v in pairs(round_system.current_scenario.role_list.roles) do
-		if i > player.GetCount() then break end
-		if v.class == "researcher" then
+	for i=1, player_count do
+		if role_list[((i - 1) % #role_list) + 1].class == "researcher" then
 			researcher_num = researcher_num + 1
 		end
-		i = i + 1
 	end
 
 	local ci_spies_num = math.Round(researcher_num * (SafeIntConVar("br2_researcher_ci_percentage") / 100))
@@ -249,7 +278,7 @@ round_system.AssignPlayers = function()
 			if isstring(pl.br_customspawn)then
 				if istable(map_config[pl.br_customspawn]) then
 					local rnd_spawn = table.Random(map_config[pl.br_customspawn])
-					pl.br_spawn_groups = map_config[pl.br_customspawn]
+					pl.br_spawn_groups = MAPCONFIG[pl.br_customspawn]
 					if isvector(rnd_spawn) == true then
 						pl:SetPos(rnd_spawn)
 						table.RemoveByValue(map_config[pl.br_customspawn], rnd_spawn)
@@ -265,7 +294,7 @@ round_system.AssignPlayers = function()
 
 						if isstring(rnd_spawn_group) and istable(map_config[rnd_spawn_group]) then
 							local rnd_spawn = table.Random(map_config[rnd_spawn_group])
-							pl.br_spawn_groups = map_config[rnd_spawn_group]
+							pl.br_spawn_groups = MAPCONFIG[rnd_spawn_group]
 
 							if isvector(rnd_spawn) == true then
 								pl:SetPos(rnd_spawn)
@@ -348,26 +377,20 @@ round_system.AssignRandomCodes = function()
 		local v = table.Random(all_pl)
 		local bt = v.br_team
 
-		if v == nil then
-			ErrorNoHalt("one of the players is nil")
-			print("pl:", v)
-		end
-
 		if v.br_role == ROLE_RESEARCHER then
 			local random_personal_code = table.Random(all_possible_personal_codes)
 
-			if #random_personal_code < 2 then
+			if random_personal_code == nil or #random_personal_code < 2 then
 				ErrorNoHalt("random_personal_code is nil")
 
 				print("random_personal_code")
 				print(random_personal_code)
-				PrintTable(random_personal_code)
 
 				print("all_possible_personal_codes:")
 				PrintTable(all_possible_personal_codes)
 			end
 
-			if random_personal_code != nil then
+			if random_personal_code != nil and #random_personal_code > 1 then
 				notepad_system.AddAutomatedInfo(v, "Personal office code: "..random_personal_code[2].." ("..random_personal_code[1]..")")
 				table.RemoveByValue(all_possible_personal_codes, random_personal_code)
 			end
@@ -429,16 +452,19 @@ function round_system.AddEventLog(text, ply, important, sound_in_zone)
 		snd = "breach2/UI/alarm2_single.wav"
 	end
 
+	if !istable(MAPCONFIG) or !istable(MAPCONFIG.BUTTONS_2D) or !istable(MAPCONFIG.BUTTONS_2D.TERMINALS) then return end
+
 	for k,v in pairs(MAPCONFIG.BUTTONS_2D.TERMINALS.buttons) do
-		if isstring(sound_in_zone) and string.find(v.name, sound_in_zone) == nil then
+		if isstring(sound_in_zone) and string.find(v.name, sound_in_zone, 1, true) == nil then
 			continue
 		end
 
+		local terminal_level = level
 		if v.name == terminal then
-			level = level * 1.2
+			terminal_level = level * 1.2
 		end
 
-		sound.Play(snd, v.pos, level, 100, 1)
+		sound.Play(snd, v.pos, terminal_level, 100, 1)
 	end
 end
 
@@ -452,10 +478,10 @@ round_system.PreparingStart = function()
 
 	for k,v in pairs(player.GetAll()) do
 		if !v:IsBot() then
-			timer.Destroy("drinkuse"..v:SteamID64())
+			timer.Remove("drinkuse"..v:SteamID64())
 		end
-		timer.Destroy("deletenotepad"..v:SteamID64())
-		timer.Destroy("BR_UpdateOwnInfo"..v:SteamID64())
+		timer.Remove("deletenotepad"..v:SteamID64())
+		timer.Remove("BR_UpdateOwnInfo"..v:SteamID64())
 		v.Body = nil
 		v.respawnInSamePlace = false
 		v.dontAssignNewName = false
@@ -468,10 +494,11 @@ round_system.PreparingStart = function()
 	round_system.eventlog = {}
 	round_system.disconnected_players = {}
 	round_system.lcz_decontaminated = false
-
+	round_system.voted_end = false
 	game_state = GAMESTATE_PREPARING
 	game.CleanUpMap()
 	br2_mtf_teams_reset()
+	br2_ci_teams_reset()
 
 	if isnumber(force_scenario) then
 		round_system.current_scenario = BREACH_SCENARIOS[force_scenario]
@@ -673,8 +700,8 @@ function HandleRounds()
 		if next_round_info_update < CurTime() then
 			net.Start("br_round_info")
 				net.WriteInt(game_state, 8)
-				net.WriteInt(br2_round_state_end, 16)
-				net.WriteInt(br2_round_state_start, 16)
+				net.WriteFloat(br2_round_state_end)
+				net.WriteFloat(br2_round_state_start)
 			net.Broadcast()
 
 			next_round_info_update = CurTime() + 1
@@ -696,11 +723,15 @@ function HandleRounds()
 		if br2_round_state_end > CurTime() then return end
 	end
 
-	local res = hook.Run("BR2_RoundStateChange")
-	if res == true then return end
+	-- when players vote to end the round, nothing should be able to prolong it
+	if !round_system.voted_end then
+		local res = hook.Run("BR2_RoundStateChange")
+		if res == true then return end
+	end
+	round_system.voted_end = false
 
 	if game_state == GAMESTATE_STARTING or game_state == GAMESTATE_ROUND_END then
-		br2_round_state_end = CurTime() + GetBR2conVar("br2_time_preparing") or 25
+		br2_round_state_end = CurTime() + (GetBR2conVar("br2_time_preparing") or 25)
 		br2_round_state_start = CurTime()
 		round_system.PreparingStart()
 		print("1 - round preparing")
@@ -712,7 +743,7 @@ function HandleRounds()
 		print("2 - round started")
 		
 	elseif game_state == GAMESTATE_ROUND or (win_check > 0 and game_state != GAMESTATE_POSTROUND) then
-		br2_round_state_end = CurTime() + GetBR2conVar("br2_time_postround") or 30
+		br2_round_state_end = CurTime() + (GetBR2conVar("br2_time_postround") or 30)
 		br2_round_state_start = CurTime()
 		round_system.PostRoundStart()
 		print("3 - round ended, starting postround")

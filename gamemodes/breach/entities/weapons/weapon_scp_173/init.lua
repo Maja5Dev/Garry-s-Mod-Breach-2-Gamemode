@@ -40,6 +40,8 @@ function SWEP:HorrorSound(ply)
 
 		--ply:PrintMessage(HUD_PRINTTALK, "scare" .. CurTime() .. "")
 
+		if rnd_sound == nil then return end
+
 		ply.nextScare = CurTime() + rnd_sound[2] + 1
 		ply:AddSanity(-2)
 		ply:StartCustomScreenEffects({blur1 = 0.2, blur2 = 0.8, blur3 = 0.008}, rnd_sound[2] * 0.5)
@@ -80,7 +82,7 @@ function SWEP:MoveToNextPos(mv)
 			end
 
 			for k,v in pairs(all_possible_targets) do
-				if v != self.Owner and v:IsPlayer() and v:Alive() and v:Team() != TEAM_SCP and !v:IsSpectator() and ent173:IsPlayerVisible(v, self.NextPos) then
+				if v != self.Owner and v:IsPlayer() and v:Alive() and v.br_team != TEAM_SCP and !v:IsSpectator() and ent173:IsPlayerVisible(v, self.NextPos) then
 					v.nextScare = v.nextScare or 0
 
 					local dist = self.NextPos:Distance(v:GetPos())
@@ -133,7 +135,9 @@ function SWEP:HandleMovementModeToggle()
 		self.Owner:SetRunSpeed(1)
 		self.Owner:RemoveFlags(FL_DONTTOUCH)
 
-		self.Owner:SetPos(self.Owner.entity173:GetPos())
+		if IsValid(self.Owner.entity173) then
+			self.Owner:SetPos(self.Owner.entity173:GetPos())
+		end
 	end
 
 	net.Start("br_scp173_mode")

@@ -1,11 +1,15 @@
 
 local AssignedNumbers = {}
 
+hook.Add("BR2_PreparingStart", "BR2_ResetClassDNumbers", function()
+	AssignedNumbers = {}
+end)
+
 local function GenerateUniqueNumber()
     local num
     repeat
         num = math.random(1000, 9999) -- generates 4-digit number
-    until not AssignedNumbers[num]    -- repeat if already taken
+    until not AssignedNumbers[num] and num != 9341 -- repeat if already taken, 9341 is a special class d
 
     AssignedNumbers[num] = true       -- mark as used
     return num

@@ -88,10 +88,11 @@ function BR2_Handle914_Start()
 							ent:Spawn()
 							ent:SetNWBool("isDropped", true)
 						end
-						if isnumber(ent.BatteryLevel) then
+
+						if IsValid(ent) and isnumber(ent.BatteryLevel) then
 							ent.BatteryLevel = 100
 						end
-						if ent:GetClass() == "item_radio2" then
+						if IsValid(ent) and ent:GetClass() == "item_radio2" then
 							for _,bt in pairs(MAPCONFIG.KEYPADS) do
 								if ent.Code == nil and isnumber(bt.code) and bt.code_type == "radio" then
 									ent.Code = bt.code

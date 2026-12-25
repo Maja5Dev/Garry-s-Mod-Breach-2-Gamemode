@@ -222,13 +222,13 @@ local movement_mask = CONTENTS_SOLID + CONTENTS_OPAQUE + CONTENTS_MOVEABLE + CON
 
 local clc_trh_size = 7
 function SWEP:CalcViewInfo(ply, position, angles, fov)
-	local view = {origin = pos, angles = angles, fov = fov, drawviewer = false}
+	local view = {origin = position, angles = angles, fov = fov, drawviewer = false}
 
 	if self.FreeRoamMode then
 		return view
 	end
 
-	view = {origin = pos, angles = self.Owner:EyeAngles(), fov = 90, drawviewer = false}
+	view = {origin = position, angles = self.Owner:EyeAngles(), fov = 90, drawviewer = false}
 
 	local ent173 = self.Owner:GetNWEntity("entity173")
 	if !IsValid(ent173) then return end

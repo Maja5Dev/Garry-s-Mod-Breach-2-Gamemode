@@ -58,13 +58,15 @@ registerHandsAction("change_host_scp035", {
         local old_notepad = table.Copy(notepad_system.AllNotepads[ply.charid])
 
         -- assign us their notepad
-        local notepad = table.Copy(tr_ent.Info.notepad)
-        notepad_system.ReplaceNotepad(ply, notepad, true)
+        if istable(tr_ent.Info.notepad) then
+            notepad_system.ReplaceNotepad(ply, table.Copy(tr_ent.Info.notepad), true)
+        end
 
         -- replace the ragdoll's notepad to our old one
         notepad_system.AllNotepads[tr_ent.Info.charid] = old_notepad
 
-        BR2_ReplaceRagdollModel(tr_ent, ply:GetModel(), ply:GetSkin(), ply)
+        -- the old ragdoll gets removed
+        local new_ragdoll = BR2_ReplaceRagdollModel(tr_ent, ply:GetModel(), ply:GetSkin(), ply)
 
         ply:SetModel(tr_ent:GetModel())
         
@@ -81,7 +83,9 @@ registerHandsAction("change_host_scp035", {
 
         BroadcastPlayerUnknownInfo(ply)
 
-        tr_ent.scp035usedThisBody = true
+        if IsValid(new_ragdoll) then
+            new_ragdoll.scp035usedThisBody = true
+        end
     end,
 
     cl_after = function(self)

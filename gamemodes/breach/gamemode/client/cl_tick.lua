@@ -31,7 +31,7 @@ function CLTick()
 		end
 	end
 
-	if SCP_895_STATUS == 1 and CAMERAS_EXIT_BUTTON then
+	if SCP_895_STATUS == 1 and IsValid(CAMERAS_EXIT_BUTTON) then
 		local x,y = input.GetCursorPos()
 		local dist_x, dist_y = CAMERAS_EXIT_BUTTON:GetPos()
 		local w, h = CAMERAS_EXIT_BUTTON:GetSize()

@@ -73,7 +73,7 @@ function GM:PlayerBindPress(ply, bind, pressed)
 		return true
 
 	elseif bind == "+attack" then
-		if WepSwitchFrame and wep_selected != nil then
+		if IsValid(WepSwitchFrame) and wep_selected != nil then
 			--LocalPlayer():SelectWeapon(wep_selected)
 			--input.SelectWeapon(wep_selected)
 			LocalPlayer():SafeSelectWeapon(wep_selected)

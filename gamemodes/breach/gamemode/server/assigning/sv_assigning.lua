@@ -97,7 +97,7 @@ function Pre_Assign(ply)
 	ply.nextRunStaminaCheck =  0
 	ply.lastRunning = 0
 	ply.attachmentModels = nil
-	ply.next035Decay = CurTime() + cvars.Number("br2_035_decay_speed", 5)
+	ply.next035Decay = CurTime() + cvars.Number("br2_035_decay_interval", 5)
 
 	-- 173 blinking
 	ply.seen_173 = 0
@@ -113,15 +113,17 @@ function Pre_Assign(ply)
 	if ply.support_spawning == false then
 		ply.br_support_spawns = {}
 		ply.br_support_team = SUPPORT_NONE
+		ply.br_times_support_respawned = 0
 	end
-	ply.br_times_support_respawned = 0
 
 	br2_mtf_teams_remove(ply)
+	br2_ci_teams_remove(ply)
 
 	ply:Reset_SNPC_Stuff()
 end
 
 local function send_info(ply)
+	if !IsValid(ply) or !ply:Alive() or ply:IsSpectator() then return end
 	if ply.br_role == nil then
 		print(ply.br_showname, ply.br_team, ply.br_ci_agent)
 		error("BR2 ERROR: Tried to send role info to player " .. ply:Nick() .. " but their role was nil!\n")

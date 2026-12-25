@@ -11,13 +11,13 @@ BR2_FLASHLIGHT_TYPES = {
 				return "battery9v"
 
 			elseif br_914status == SCP914_1_1 then
-				return "br2_item_flashlight_cheap"
+				return "flashlight_cheap"
 
 			elseif br_914status == SCP914_FINE then
-				return "br2_item_flashlight_normal"
+				return "flashlight_normal"
 
 			elseif br_914status == SCP914_VERY_FINE then
-				return "br2_item_flashlight_tactical"
+				return "flashlight_tactical"
 			end
 
 			return ent
@@ -44,13 +44,13 @@ BR2_FLASHLIGHT_TYPES = {
 				return "battery9v"
 				
 			elseif br_914status == SCP914_1_1 then
-				return "br2_item_flashlight_normal"
+				return "flashlight_normal"
 
 			elseif br_914status == SCP914_FINE then
-				return "br2_item_flashlight_tactical"
+				return "flashlight_tactical"
 
 			elseif br_914status == SCP914_VERY_FINE or br_914status == SCP914_COARSE then
-				return "br2_item_flashlight_cheap"
+				return "flashlight_cheap"
 			end
 
 			return ent
@@ -77,10 +77,10 @@ BR2_FLASHLIGHT_TYPES = {
 				return "battery9v"
 
 			elseif br_914status == SCP914_1_1 or br_914status == SCP914_FINE then
-				return "br2_item_flashlight_tactical"
+				return "flashlight_tactical"
 
 			elseif br_914status == SCP914_VERY_FINE or br_914status == SCP914_COARSE then
-				return "br2_item_flashlight_cheap"
+				return "flashlight_cheap"
 			end
 			
 			return nil
@@ -102,7 +102,7 @@ local function add_flashlight(fl_info)
 	local fltab = {
 		class = fl_info.class,
 		name = fl_info.name,
-
+		upgrade = fl_info.upgrade,
 		func = function(pl)
 			if !pl:CanUseFlashlight() then
 				table.ForceInsert(pl.br_special_items, {class = fl_info.class})
@@ -120,10 +120,11 @@ local function add_flashlight(fl_info)
 		drop = function(pl)
 			local res, item = br2_special_item_drop(pl, fl_info.class, fl_info.name, "prop_physics", "models/weapons/tfa_nmrih/w_item_maglite.mdl")
 			--if res == true then
-				if IsValid(pl.flashlight3d) then
-					pl.flashlight3d:Remove()
+				-- SCP-914 and SCP-1162 can create it without a player
+				if IsValid(pl) and !pl:HasSpecialItem(fl_info.class) then
+					pl:ForceRemoveFlashlight()
+					pl:AllowFlashlight(false)
 				end
-				pl:AllowFlashlight("false")
 			--end
 
 			return item

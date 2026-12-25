@@ -50,7 +50,7 @@ function ENT:OnRemove()
     end
     */
 
-    if SERVER then
+    if SERVER and SCP_035_CONFIG then
         for k,v in pairs(player.GetAll()) do
             if isnumber(v.affected035) and v.affected035 > CurTime() then
                 net.Start(SCP_035_CONFIG.RemoveEffectClient)
@@ -68,7 +68,7 @@ function ENT:Use(ply)
 	self:Remove()
 end
 
-if CLIENT then
+if CLIENT and scp_035 then
     function scp_035.DisPlayGIF(ply, material, alpha)
         if material == "https://i.imgur.com/Uc1nY1n.gif" then
             material = "asset://garrysmod/materials/breach2/scp035_static.gif"

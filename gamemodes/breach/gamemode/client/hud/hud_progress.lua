@@ -72,6 +72,9 @@ progress_circle_time = nil
 progress_circle_end = nil
 progress_circle_color = Color(255,255,255,255)
 function InitiateProgressCircle(end_time)
+	-- do not reuse the action or the body of an earlier circle
+	progress_circle_func = nil
+	last_body = nil
 	progress_circle_time = end_time
 	progress_circle_end = CurTime() + end_time
 end

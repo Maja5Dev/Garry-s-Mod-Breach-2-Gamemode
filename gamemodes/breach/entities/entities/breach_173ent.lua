@@ -45,7 +45,7 @@ function ENT:GetCurrentOwner()
 end
 
 function ENT:OnTakeDamage(dmginfo)
-	if self.Owner:IsPlayer() == true then
+	if IsValid(self.Owner) and self.Owner:IsPlayer() then
 		self.Owner:TakeDamageInfo(dmginfo)
 	end
 end
@@ -112,13 +112,13 @@ function ENT:CanMove(pos)
 		if not ((timep > 0.08) and (timep < 0.18)) then
 			if v:IsPlayer()
 			and v:Alive()
-			and v:Team() != TEAM_SCP
+			and v.br_team != TEAM_SCP
 			and not v:IsSpectator()
 			and self:IsPlayerVisible(v, cpos)
 			and self:IsPlayerLooking(v)
 			and v.blinking_enabled then
 				v.seen_173 = CurTime() + 10
-				self.Owner:PrintMessage(HUD_PRINTCENTER, v:Nick() .. " is looking " .. tostring(timep))
+				self.Owner:PrintMessage(HUD_PRINTCENTER, v:Nick() .. " is looking at you")
 
 				return false -- player is looking, cannot move
 			end
@@ -144,8 +144,8 @@ function ENT:Think()
             and not v:IsSpectator()
             and v.blinking_enabled
             and ((dist < 600) or seen173)
-            and v.usedEyeDrops < CurTime()
-            and v.nextBlink < CurTime() then
+            and (v.usedEyeDrops or 0) < CurTime()
+            and (v.nextBlink or 0) < CurTime() then
                 local next_blink = 4.5
 
                 net.Start("br_blinking")
@@ -158,8 +158,9 @@ function ENT:Think()
                 if self:IsPlayerVisible(v, self:GetPos()) then
                     v.seen_173 = CurTime() + 10
 
-                    if IsValid(self.Owner:GetActiveWeapon()) then
-                        self.Owner:GetActiveWeapon():HorrorSound(v)
+                    local wep = IsValid(self.Owner) and self.Owner:GetActiveWeapon()
+                    if IsValid(wep) and wep.HorrorSound then
+                        wep:HorrorSound(v)
                     end
 
                     v:AddSanity(-1)

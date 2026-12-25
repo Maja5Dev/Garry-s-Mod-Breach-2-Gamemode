@@ -1,8 +1,19 @@
 ﻿
+local sirenChannel = nil
+
+local function StopNukeSiren()
+    timer.Remove("BR_NukeSiren")
+
+    if IsValid(sirenChannel) then
+        sirenChannel:Stop()
+    end
+    sirenChannel = nil
+end
+
 net.Receive("br_was_nuked", function(len)
     local nuked = net.ReadBool()
 
-    timer.Destroy("BR_NukeSiren")
+    StopNukeSiren()
 
     if nuked then
         util.ScreenShake(Vector(0, 0, 0), 500, 1, 1, 0)
@@ -20,17 +31,22 @@ net.Receive("br_was_nuked", function(len)
     end
 end)
 
-local sirenChannel
-
 net.Receive("br_nuke_activation", function(len)
     local activated = net.ReadBool()
 
     br2_nuke_activated = activated
     br2_nuke_activation_time = CurTime()
 
+    StopNukeSiren()
+
     if activated then
-        sound.PlayFile("sound/breach2/nuke/siren.ogg", "", function(channel, errid, errmsg)
+        sound.PlayFile("sound/breach2/nuke/siren.ogg", "noblock", function(channel, errid, errmsg)
             if IsValid(channel) then
+                -- the nuke got deactivated before the file was loaded
+                if !br2_nuke_activated then
+                    channel:Stop()
+                    return
+                end
                 sirenChannel = channel
                 channel:EnableLooping(true)
                 channel:Play()
@@ -38,13 +54,10 @@ net.Receive("br_nuke_activation", function(len)
                 print("Failed to play:", errmsg)
             end
         end)
-    else
-        if IsValid(sirenChannel) then
-            sirenChannel:Stop()
-        end
     end
 end)
 
 hook.Add("BR2_PreparingStart", "BR2_RemoveNukeSiren", function()
-    timer.Destroy("BR_NukeSiren")
+    br2_nuke_activated = false
+    StopNukeSiren()
 end)

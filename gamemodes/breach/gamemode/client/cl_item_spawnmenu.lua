@@ -213,7 +213,7 @@ spawnmenu.AddContentType("breachitem", function(container, obj)
 
 		-- left click: spawn entity
 		function icon:DoClick()
-			RunConsoleCommand("gm_spawnsent", self.spawnname)
+			RunConsoleCommand("br_spawn_item", self.spawnname)
 			surface.PlaySound("ui/buttonclickrelease.wav")
 		end
 
@@ -337,14 +337,20 @@ search.AddProvider(function(str)
         end
 
         if string.find(name, str, 1, true) or string.find(data.class, str, 1, true) then
+            local icon = spawnmenu.CreateContentIcon("entity", g_SpawnMenu.SearchPropPanel, {
+                nicename = data.name or data.class,
+                spawnname = data.class,
+                material = icon_material,
+                admin = true
+            })
+
+            icon.DoClick = function()
+                RunConsoleCommand("br_spawn_item", data.class)
+            end
+
             local entry = {
                 text = name,
-                icon = spawnmenu.CreateContentIcon("entity", g_SpawnMenu.SearchPropPanel, {
-                    nicename = data.name or class,
-                    spawnname = data.class,
-                    material = icon_material,
-                    admin = true
-                }),
+                icon = icon,
                 words = {data.class, data.name}
             }
 
@@ -356,7 +362,7 @@ search.AddProvider(function(str)
         local found = false
         local showname = ""
         for k,v in pairs(data.texts) do
-            if string.find(v, str) then
+            if string.find(string.lower(v), str, 1, true) then
                 found = true
                 showname = v
                 break

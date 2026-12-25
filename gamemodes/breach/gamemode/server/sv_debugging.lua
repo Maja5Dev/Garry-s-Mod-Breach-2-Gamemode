@@ -32,7 +32,7 @@ function player_meta:Br_Info()
 		print("Walk speed/Run speed: " .. self:GetWalkSpeed() .. "/" .. self:GetRunSpeed())
 		print("Model: " .. self:GetModel())
 		print("Role: " .. tostring(self.br_role))
-		print("Role exists: " .. tostring(role_system.RoleExists(self.br_role)))
+
 		print("Team: " .. self:GetNiceBrTeam() .. " (" .. tostring(self.br_team) .. ")")
 		print("GmodTeam: " .. self:GetNiceTeam() .. " (" .. self:Team() .. ")")
 		print("Foundation: " .. tostring(self:IsFromFoundation()))

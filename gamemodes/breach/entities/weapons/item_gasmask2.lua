@@ -133,6 +133,8 @@ function SWEP:OnRemove()
 end
 
 function SWEP:OnDrop(owner)
+	self.GasMaskOn = false
+	self.InfiniteStamina = false
 	if IsValid(owner) then
 		RemoveGasmask(owner)
 	end

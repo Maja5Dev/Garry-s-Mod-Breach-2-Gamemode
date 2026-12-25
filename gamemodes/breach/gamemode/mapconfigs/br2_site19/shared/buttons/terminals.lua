@@ -287,7 +287,7 @@ MAPCONFIG.BUTTONS_2D.TERMINALS = {
 
 /*
 MAPCONFIG.BUTTONS_2D.UMUSABLE_TERMINALS = {
-	mat = button_icons.scpu,
+	mat = br_default_button_icons.scpu,
 	on_open = function(button)
 		
 	end,

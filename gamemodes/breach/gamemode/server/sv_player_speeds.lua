@@ -33,7 +33,7 @@ function HandlePlayerSpeeds()
 					v:SetWalkSpeed(1)
 					v:SetRunSpeed(1)
 					v:SetJumpPower(1)
-					return
+					continue
 				end
 
 				-- outfit

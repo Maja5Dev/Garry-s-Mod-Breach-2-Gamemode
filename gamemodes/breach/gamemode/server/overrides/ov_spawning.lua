@@ -16,6 +16,7 @@ function GM:PlayerInitialSpawn(ply)
 
     -- allow pre-game players to have some fun
 	timer.Simple(10, function()
+		if !IsValid(ply) then return end
 		if game_state == GAMESTATE_NOTSTARTED and table.Count(player.GetAll()) < 3 then
 			ply:PreGameSpawns()
 			

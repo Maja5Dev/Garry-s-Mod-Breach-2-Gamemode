@@ -4,7 +4,8 @@ net.Receive("br_hide_in_closet", function(len, ply)
 		local pos = net.ReadVector()
 		for k,v in pairs(MAPCONFIG.BUTTONS_2D.HIDING_CLOSETS.buttons) do
 			if v.pos == pos then
-				if IsValid(v.player) then
+				-- the last player could have died, respawned or disconnected while hiding
+				if IsValid(v.player) and v.player:Alive() and v.player.is_hiding_in_closet then
 					v.player:Stop_HidingInCloset(v)
 				else
 					--ply:SelectWeapon("br_hands")
@@ -92,7 +93,7 @@ net.Receive("br_use_soda_machine", function(len, ply)
 
 							timer.Simple(1, function()
 								sound.Play("ambient/office/lever6.wav", v.pos_inside, 75, 100, 0.5)
-								local out = ents.Create("prop_Physics")
+								local out = ents.Create("prop_physics")
 								if IsValid(out) then
 									out.WorldModel = v.mdl
 									out:SetModel(v.mdl)
@@ -142,7 +143,7 @@ end)
 
 net.Receive("br_retrieve_own_notes", function(len, ply)
     if ply.retrievingNotes == true or isentity(ply.retrievingNotes) then
-        if ply.lastRetrievingNotes > (CurTime() + 2) then
+        if (ply.lastRetrievingNotes + 2) < CurTime() then
             ply.retrievingNotes = false
 			notepad_system.DeleteNotepad(ply)
             return
@@ -154,12 +155,12 @@ net.Receive("br_retrieve_own_notes", function(len, ply)
             if tab != nil and istable(tab) then
                 if isentity(ply.retrievingNotes) then
                     local ent = ply.retrievingNotes
-                    if istable(ent.Info.notepad) then
+                    if IsValid(ent) and istable(ent.Info) and istable(ent.Info.notepad) then
                         ent.Info.notepad.own_notes = tab
                     end
 
                 else
-                    if istable(ply.notepad) then
+                    if istable(ply.notepad) and istable(notepad_system.AllNotepads[ply.charid]) then
                         notepad_system.AllNotepads[ply.charid].own_notes = tab
                         ply.notepad = notepad_system.AllNotepads[ply.charid]
                     end
@@ -187,16 +188,18 @@ net.Receive("br_hands_action", function(len, ply)
 		if IsValid(wep) and wep.IsHands == true then
 			local action = BR2_HandsActions[action_name]
 
+			if action == nil then
+				error("Hand action not found: " .. action_name .. "")
+			end
+
 			if isfunction(action.can_do) and !action.can_do(wep) then
 				ply:PrintMessage(HUD_PRINTTALK, "You cannot do that right now.")
 				return
 			end
 
-			if action == nil then
-				error("Hand action not found: " .. action_name .. "")
+			if isfunction(action.sv_effect) then
+				action.sv_effect(wep, ply)
 			end
-			
-			BR2_HandsActions[action_name].sv_effect(wep, ply)
 		end
 	end
 end)
@@ -219,14 +222,14 @@ net.Receive("br_c4_action", function(len, ply)
 end)
 
 net.Receive("br_stop_using_camera", function(len, ply)
-	if ply:GetViewEntity():GetClass() == "br2_camera_view" then
+	if IsValid(ply:GetViewEntity()) and ply:GetViewEntity():GetClass() == "br2_camera_view" then
 		ply:SetViewEntity(ply)
 	end
 end)
 
 net.Receive("br_use_camera", function(len, ply)
 	if ply:Alive() == false or ply:IsSpectator() or ply.lastTerminal == nil then return end
-	if ply.lastTerminal.Info.devices.device_cameras == false then return end
+	if ply.lastTerminal.Info.devices.device_cameras != true then return end
 
 	local str = net.ReadString()
 

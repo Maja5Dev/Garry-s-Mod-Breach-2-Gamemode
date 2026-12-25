@@ -225,6 +225,8 @@ function SWEP:TraceChecks()
 		ang:RotateAroundAxis(ang:Right(), -90)
 		ang:RotateAroundAxis(ang:Up(), 180)
 	else
+		if !IsValid(c4ghost) then return end
+
 		pos = c4ghost:GetPos()
 		ang = c4ghost:GetAngles()
 	end
@@ -337,7 +339,7 @@ function SWEP:OnRemove()
 		c4ghost:Remove()
 	end
 
-	if self.Owner.Freeze then
+	if IsValid(self.Owner) and self.Owner.Freeze then
 		self.Owner:Freeze(false)
 	end
 end

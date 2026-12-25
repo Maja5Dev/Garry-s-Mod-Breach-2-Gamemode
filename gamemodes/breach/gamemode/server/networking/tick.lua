@@ -13,8 +13,8 @@ local function create_net_crate_info()
 end
 
 function BR2NetworkingTick()
-	local hunger_enabled = SafeBoolConVar("br2_enable_thirst")
-	local thirst_enabled = SafeBoolConVar("br2_enable_hunger")
+	local hunger_enabled = SafeBoolConVar("br2_enable_hunger")
+	local thirst_enabled = SafeBoolConVar("br2_enable_thirst")
 
 	if br_next_crate_update < CurTime() then
 		br_next_crate_update = CurTime() + 1
@@ -27,6 +27,12 @@ function BR2NetworkingTick()
 	end
 
 	for k,v in pairs(player.GetAll()) do
+		-- Update Support Spawns
+		if IsValid(v) and v:IsSpectator() and v.br_support_spawns and (v.nextSupportSpawnUpdate or 0) < CurTime() then
+			v.nextSupportSpawnUpdate = CurTime() + math.random(2, 4)
+			v:UpdateSupportSpawns()
+		end
+
 		if IsValid(v) and v:Alive() and !v:IsSpectator() then
 			-- Update stamina and infection
 			if v.br_run_stamina then
@@ -38,15 +44,14 @@ function BR2NetworkingTick()
 			
 			-- Reviving
 			if istable(v.startedReviving) and (CurTime() - v.startedReviving[2]) > 7 then
-				v.startedReviving = nil
-				v:SetNWBool("br_is_reviving", false)
+				v:StopReviving()
 			end
 
 			-- Hunger and thirst system
 			if v.br_uses_hunger_system then
 				if hunger_enabled and v.next_hunger < CurTime() then
 					v.next_hunger = CurTime() + math.random(14,30)
-					v.br_hunger = v.br_hunger - 1
+					v.br_hunger = math.max(v.br_hunger - 1, 0)
 
 					if v.br_hunger == 49 then
 						v:PrintMessage(HUD_PRINTTALK, "You are getting hungry...")
@@ -65,7 +70,7 @@ function BR2NetworkingTick()
 
 				if thirst_enabled and v.next_thirst < CurTime() then
 					v.next_thirst = CurTime() + math.random(10,18)
-					v.br_thirst = v.br_thirst - 1
+					v.br_thirst = math.max(v.br_thirst - 1, 0)
 
 					if v.br_thirst < 25 then
 						v:SetHealth(v:Health() - 2)
@@ -97,10 +102,14 @@ function BR2NetworkingTick()
 			-- Bleeding
 			v.nextBleed = v.nextBleed or 0
 			if v.nextBleed < CurTime() then
+				v.nextBleed = CurTime() + 0.5
+
 				if v.br_isBleeding == true and v.br_downed == false then
 					v:TakeDamage(1, v, v)
 
-					if v:Health() < 20 then
+					if !v:Alive() then continue end
+
+					if v:Health() < 20 and SafeBoolConVar("br2_down_players") and round_system.current_scenario.downing_enabled == true then
 						if math.random(1,4) == 3 then
 							local fake_damage_info = DamageInfo()
 							fake_damage_info:SetAttacker(v)
@@ -129,12 +138,6 @@ function BR2NetworkingTick()
 				v.next_sanity_update = CurTime() + 2
 			end
 
-			-- Update Support Spawns
-			if v:IsSpectator() and v.br_support_spawns and v.nextSupportSpawnUpdate < CurTime() then
-				v.nextSupportSpawnUpdate = CurTime() + math.random(2, 4)
-				v:UpdateSupportSpawns()
-			end
-
 			-- SCP-049's reviving
 			if v.br_role == ROLE_SCP_049 and istable(v.startedReviving) and IsValid(v.startedReviving[1]) then
 				local dis = (v.startedReviving[1]:GetPos():Distance(v:GetPos()) > 70) or v:KeyDown(IN_ATTACK) or v:KeyDown(IN_ATTACK2)
@@ -155,23 +158,22 @@ function BR2NetworkingTick()
 						v.startedReviving[1].nextReviveMove = CurTime() + 1
 					end
 				else
-					v.startedReviving = nil
-					v:SetNWBool("br_is_reviving", false)
+					v:StopReviving()
 				end
 			end
 
 			-- Lockpicking
 			if istable(v.startedLockpicking) then
 				--print(v.startedLockpicking[2] - CurTime())
-				local ent_pos = Vector(0,0,0)
-
-				if IsEntity(v.startedLockpicking[1]) then
-					ent_pos = v.startedLockpicking[1]:GetPos()
-				else
-					ent_pos = v.startedLockpicking[1].pos
+				local lock = v.startedLockpicking[1]
+				local ent_pos = nil
+				if IsValid(lock) and IsEntity(lock) then
+					ent_pos = lock:GetPos()
+				elseif istable(lock) then
+					ent_pos = lock.pos
 				end
 
-				if (ent_pos:Distance(v:GetPos()) > 100) or v:KeyDown(IN_ATTACK) or v:KeyDown(IN_ATTACK2) then
+				if ent_pos == nil or (ent_pos:Distance(v:GetPos()) > 100) or v:KeyDown(IN_ATTACK) or v:KeyDown(IN_ATTACK2) then
 					v.startedLockpicking = nil
 					v:SendLua("StopLockpicking()")
 					v:StopSound("breach2/lockpick.mp3")
@@ -180,16 +182,18 @@ function BR2NetworkingTick()
 					for k2,v2 in pairs(v.br_special_items) do
 						if v2.class == "lockpick" then
 							table.RemoveByValue(v.br_special_items, v2)
-							if v.startedLockpicking[1] and IsEntity(v.startedLockpicking[1]) then
-								v.startedLockpicking[1]:Fire("unlock", "", 0)
+							if IsEntity(lock) then
+								lock:Fire("unlock", "", 0)
 								v:PrintMessage(HUD_PRINTTALK, "You picked the lock of this door.")
 							else
-								v.startedLockpicking[1].locked = false
+								lock.locked = false
 								v:PrintMessage(HUD_PRINTTALK, "You picked the lock of this crate.")
 							end
-							v.startedLockpicking = nil
+							break
 						end
 					end
+
+					v.startedLockpicking = nil
 				end
 			end
 
@@ -212,9 +216,15 @@ function BR2NetworkingTick()
 							v:Kill()
 						end
 
-						net.Start("br_update_health_state")
-							net.WriteInt(v.Body.RagdollHealth, 8)
-						net.Send(v)
+						if IsValid(v.Body) and v.Body.RagdollHealth then
+							net.Start("br_update_health_state")
+								net.WriteInt(v.Body.RagdollHealth, 8)
+							net.Send(v)
+						end
+					else
+						-- the body is gone, nobody would be able to revive them
+						v:Freeze(false)
+						v:Kill()
 					end
 				end
 
@@ -235,8 +245,7 @@ function BR2NetworkingTick()
 									net.WriteFloat(CurTime() - v2.startedReviving[2])
 								net.Send(v)
 							else
-								v2.startedReviving = nil
-								v2:SetNWBool("br_is_reviving", false)
+								v2:StopReviving()
 							end
 						end
 					end

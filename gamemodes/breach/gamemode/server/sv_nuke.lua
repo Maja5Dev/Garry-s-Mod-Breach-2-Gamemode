@@ -43,7 +43,9 @@ function BR_ActivateNuke()
 
     local nuke_time = cvars.Number("br2_time_nuke", 90)
 
-    if (CurTime() - br2_round_state_end) < 10 then
+    local time_since_end = CurTime() - br2_round_state_end
+
+    if time_since_end >= 0 and time_since_end < 10 then
         -- round timer has ended, quicken the explosion
         nuke_time = nuke_time * 0.3
     end
@@ -88,7 +90,7 @@ hook.Add("BR2_RoundStateChange", "PreventRoundEndNuke", function()
 end)
 
 function BR_DeactivateNuke()
-    timer.Destroy("BR_NukeExplosion")
+    timer.Remove("BR_NukeExplosion")
 
     net.Start("br_nuke_activation")
         net.WriteBool(false)
@@ -96,7 +98,7 @@ function BR_DeactivateNuke()
 end
 
 hook.Add("BR2_PreparingStart", "BR2_RemoveNukeTimer", function()
-    timer.Destroy("BR_NukeExplosion")
+    timer.Remove("BR_NukeExplosion")
     br2_nuke_exploded = false
     br2_nuke_activated_for = nil
     br2_nuke_activator = nil

@@ -1,10 +1,20 @@
 ﻿
+-- these spawn in the light containment zone
+local lcz_support_spawns = {
+	doctor = true,
+	janitor = true,
+	engineer = true,
+	cont_spec = true,
+	researcher = true,
+	class_d = true,
+}
+
 hook.Add("BR2_PreparingStart", "BR2_ResetDecontaminationStatus", function()
     round_system.lcz_decontaminated = false
 
-    timer.Destroy("LCZDecontamination")
-    timer.Destroy("LCZDecontaminationWarning1")
-    timer.Destroy("LCZDecontaminationWarning2")
+    timer.Remove("LCZDecontamination")
+    timer.Remove("LCZDecontaminationWarning1")
+    timer.Remove("LCZDecontaminationWarning2")
 end)
 
 hook.Add("BR2_RoundStart", "BR2_DecontaminationTimers", function()
@@ -15,10 +25,13 @@ hook.Add("BR2_RoundStart", "BR2_DecontaminationTimers", function()
 
         for k,v in pairs(player.GetAll()) do
             if istable(v.br_support_spawns) then
-                v.br_support_spawns["doctor"] = nil
-                v.br_support_spawns["janitor"] = nil
-                v.br_support_spawns["researcher"] = nil
-                v.br_support_spawns["class_d"] = nil
+                -- iterate backwards because we are removing the elements
+                for i=#v.br_support_spawns, 1, -1 do
+                    if lcz_support_spawns[v.br_support_spawns[i][1]] then
+                        table.remove(v.br_support_spawns, i)
+                    end
+                end
+                v:UpdateSupportSpawns()
             end
         end
 	end)

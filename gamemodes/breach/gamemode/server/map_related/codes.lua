@@ -75,7 +75,7 @@ function BR_DEFAULT_MAP_Organize_AddCodeDocuments()
 				if doc.class == item.class then
 
 					-- assign the item into the specific code group
-					for _, item_gen_info in pairs(MAPCONFIG.ITEM_GENERATION_GROUPS[item_gen_group]) do
+					for _, item_gen_info in pairs(MAPCONFIG.ITEM_GENERATION_GROUPS[item_gen_group] or {}) do
 						if item_gen_info.assign_random_code and item_gen_info[1] == item.class then
 							code_groups_items[item_gen_info.assign_random_code] = code_groups_items[item_gen_info.assign_random_code] or {}
 							table.ForceInsert(code_groups_items[item_gen_info.assign_random_code], item)
@@ -90,6 +90,7 @@ function BR_DEFAULT_MAP_Organize_AddCodeDocuments()
 
 	for _,ent in pairs(ents.GetAll()) do
 		if ent.SI_Class == "document" and isstring(ent.CodeGroup) then
+			code_groups_items[ent.CodeGroup] = code_groups_items[ent.CodeGroup] or {}
 			table.ForceInsert(code_groups_items[ent.CodeGroup], ent)
 		end
 	end
@@ -99,9 +100,9 @@ function BR_DEFAULT_MAP_Organize_AddCodeDocuments()
 		local code_group = v[1]
 		local code = v[2]
 
-		if code_groups_items[code_group] == nil then
-			ErrorNoHalt("Not enough documents to assign codes to")
-			return
+		if code_groups_items[code_group] == nil or table.Count(code_groups_items[code_group]) == 0 then
+			ErrorNoHalt("Not enough documents to assign codes to (" .. tostring(code_group) .. ")\n")
+			continue
 		end
 
 		local random_item = table.Random(code_groups_items[code_group])

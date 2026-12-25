@@ -14,8 +14,12 @@ function player_meta:SetDowned(dmginfo)
 	self:DropCurrentWeapon()
 
 	local attacker = dmginfo:GetAttacker()
+	local distance = 0
+	if IsValid(attacker) then
+		distance = self:GetPos():Distance(attacker:GetPos())
+	end
 	self.lastPlayerInfo = self:CopyPlayerInfo(attacker)
-	CreateRagdollPL(self, attacker, dmginfo:GetDamageType(), self:GetPos():Distance(attacker:GetPos()))
+	CreateRagdollPL(self, attacker, dmginfo:GetDamageType(), distance)
 
 	self:StripPlayer()
 	self:Freeze(true)

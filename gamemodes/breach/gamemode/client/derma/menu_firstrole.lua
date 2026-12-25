@@ -124,7 +124,7 @@ local br_starting_panel = {
 
 			local text_tab = {}
 
-			for k,v in pairs(BR_ROLE_FIRST_TEXTS[next_first_panel_role]) do
+			for k,v in pairs(BR_ROLE_FIRST_TEXTS[next_first_panel_role] or {}) do
 				table.ForceInsert(text_tab, {"BR_TERMINAL_MAIN_TEXT", v, clr_big_text, true})
 			end
 

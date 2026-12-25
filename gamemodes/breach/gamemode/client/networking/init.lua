@@ -10,6 +10,14 @@ br_crates_info = {}
 BR2_MTF_TEAMS = {
 	{},
 	{},
+	{},
+	{}
+}
+BR2_CI_TEAMS = {
+	{},
+	{},
+	{},
+	{}
 }
 br2_support_spawns = {}
 br_our_team_num = 0

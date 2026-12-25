@@ -18,7 +18,7 @@ net.Receive("br_vote_round_end", function(len, ply)
 		end
 	end
 
-	local votes_needed = math.floor(num_start_players * 0.7)
+	local votes_needed = math.max(1, math.floor(num_start_players * 0.7))
 
 	if game_state == GAMESTATE_ROUND and ply.next_re_vote_change < CurTime() and votes < votes_needed then
 		if table.HasValue(BR_ROUND_END_VOTERS, ply) then
@@ -47,6 +47,7 @@ net.Receive("br_vote_round_end", function(len, ply)
 		
 		if votes >= votes_needed then
 			PrintMessage(HUD_PRINTTALK, "Players voted for the round to end, the post-round has started.")
+			round_system.voted_end = true
 			Debug_NextRoundStage()
 			return
 
@@ -59,7 +60,7 @@ net.Receive("br_vote_round_end", function(len, ply)
 		end
 	end
 
-	BroadcastLua('br_round_end_votes = '..table.Count(BR_ROUND_END_VOTERS))
+	BroadcastLua('br_round_end_votes = '..table.Count(BR_ROUND_END_VOTERS)..' br_round_end_votes_needed = '..votes_needed)
 end)
 
 print("[Breach2] server/networking/net_round.lua loaded!")

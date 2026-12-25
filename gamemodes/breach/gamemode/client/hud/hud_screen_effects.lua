@@ -139,7 +139,7 @@ hook.Add("RenderScreenspaceEffects", "br2_screenspace_effects", function()
 							nvg.effect(nvg, i, v)
 						end
 					else
-						brightness = -1
+						i.brightness = -1
 					end
 				end
 			end

@@ -1,16 +1,28 @@
 ﻿
+-- Cleanup function for a player's attachment models
+local function CleanupAttachments(ply)
+    if not ply.attachmentModels then return end
+    for _, v in pairs(ply.attachmentModels) do
+        if IsValid(v.ent) then
+            v.ent:Remove()
+        end
+    end
+    ply.attachmentModels = nil
+end
+
 net.Receive("br_attach_models", function(len)
-	local ply = net.ReadEntity()
+    local ply = net.ReadEntity()
     local models = net.ReadTable()
 
     if not IsValid(ply) or not ply:IsPlayer() then return end
 
+    CleanupAttachments(ply)
     ply.attachmentModels = models or {}
 end)
 
 net.Receive("br_remove_all_attach_models", function(len)
     for k,v in pairs(player.GetAll()) do
-        v.attachmentModels = nil
+        CleanupAttachments(v)
     end
 end)
 
@@ -74,18 +86,7 @@ hook.Add("PostPlayerDraw", "BR2_DrawAttachmentModels", function(ply)
     end
 end)
 
--- Cleanup function for a player's attachment models
-local function CleanupAttachments(ply)
-    if not ply.attachmentModels then return end
 
-    for _, v in pairs(ply.attachmentModels) do
-        if IsValid(v.ent) then
-            v.ent:Remove()
-        end
-    end
-
-    ply.attachmentModels = nil
-end
 
 local player_meta = FindMetaTable("Player")
 function player_meta:RemoveAttachmentModel(model)
@@ -93,6 +94,9 @@ function player_meta:RemoveAttachmentModel(model)
 
     for k,v in pairs(self.attachmentModels) do
         if v.model == model then
+            if IsValid(v.ent) then
+                v.ent:Remove()
+            end
             table.remove(self.attachmentModels, k)
             break
         end

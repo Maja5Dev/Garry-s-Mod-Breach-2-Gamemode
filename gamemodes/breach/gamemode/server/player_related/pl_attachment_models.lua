@@ -59,7 +59,7 @@ function player_meta:RemoveAttachmentModel(model)
     self:BroadcastAttachmentModels()
 end
 
-function player_meta:BroadcastAttachmentModels()
+function entity_meta:BroadcastAttachmentModels()
 	net.Start("br_attach_models")
         net.WriteEntity(self)
         net.WriteTable(self.attachmentModels or {})

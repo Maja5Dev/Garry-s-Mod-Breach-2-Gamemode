@@ -2,7 +2,7 @@
 net.Receive("br_get_owned_devices", function(len)
 	local tab = net.ReadTable()
 
-	if table.Count(tab) > 0 then
+	if table.Count(tab) > 0 and IsValid(BR_CURRENT_TERMINAL_PANEL) and BR_CURRENT_TERMINAL_PANEL.devices_pop then
 		BR_CURRENT_TERMINAL_PANEL.devices_pop(tab)
 	end
 end)
@@ -10,12 +10,14 @@ end)
 net.Receive("br_get_terminal_settings", function(len)
 	local tab = net.ReadTable()
 
-	if table.Count(tab) > 0 then
+	if table.Count(tab) > 0 and IsValid(BR_CURRENT_TERMINAL_PANEL) and BR_CURRENT_TERMINAL_PANEL.settings_pop then
 		BR_CURRENT_TERMINAL_PANEL.settings_pop(tab)
 	end
 end)
 
 net.Receive("br_install_device", function(len)
+	if !IsValid(terminal_frame) then return end
+
 	BR_Access_Terminal(terminal_frame.terminal)
 	BR_Access_Terminal_Loading(terminal_frame.terminal)
 	terminal_frame:Remove()
@@ -26,6 +28,9 @@ net.Receive("br_open_terminal", function(len)
 	local infoGot = net.ReadTable()
 	local loginInfo = net.ReadTable()
 	local eventlog = net.ReadTable()
+	-- the player might have closed the loading screen already
+	if !IsValid(loading_terminal) then return end
+
 	loading_terminal.endfunc(passed, infoGot, loginInfo, eventlog)
 end)
 

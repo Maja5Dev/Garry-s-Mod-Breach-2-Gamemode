@@ -448,8 +448,7 @@ function SWEP:PunchAttack()
 	end
 	
 	if #att <= 0 then return end
-	attack = self.Primary.Attacks[use_attack]
-	ind = att[use_attack]
+	local attack = self.Primary.Attacks[use_attack]
 	self:PlaySwing(attack.act)
 	
 	self:SetVP(true)

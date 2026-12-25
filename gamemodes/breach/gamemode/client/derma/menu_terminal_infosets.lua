@@ -98,24 +98,14 @@ local info_set_system = {"SYSTEM", function(button, panel)
 		
 		panel.posx, panel.posy = panel:GetPos()
 
-		if terminal_frame.terminal.special_functions then
-			local toRemove = {}
-			for _, v in pairs(terminal_frame.terminal.special_functions) do
-				for _, v2 in pairs(BR2_SPECIAL_TERMINAL_SETTINGS) do
-					if v2.class == v.name then
-						if isfunction(v2.canUse) and not v2.canUse(LocalPlayer()) then
-							table.insert(toRemove, v)
-						end
-						break -- no need to keep looping BR2_SPECIAL_TERMINAL_SETTINGS
-					end
-				end
-			end
-			for _, v in ipairs(toRemove) do
-				table.RemoveByValue(terminal_frame.terminal.special_functions, v)
+		-- use a new list, the terminal's own list must stay as it is
+		local spec_functions = {}
+
+		for _, v in pairs(terminal_frame.terminal.special_functions or {}) do
+			if !isfunction(v.canUse) or v.canUse(LocalPlayer()) then
+				table.ForceInsert(spec_functions, v)
 			end
 		end
-
-		local spec_functions = terminal_frame.terminal.special_functions or {}
 
 		for k,v in pairs(BR2_SPECIAL_TERMINAL_SETTINGS) do
 			local already_in = false

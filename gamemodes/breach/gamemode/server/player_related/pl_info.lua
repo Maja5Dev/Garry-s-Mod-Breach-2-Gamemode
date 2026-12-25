@@ -144,7 +144,7 @@ function player_meta:ApplyPlayerInfo(player_info)
 
 				if !found_spitem then
 					local wep = self:Give(v.class)
-					if v.ammo and wep.SetClip1 then
+					if IsValid(wep) and v.ammo and wep.SetClip1 then
 						wep:SetClip1(v.ammo)
 					end
 				end
@@ -153,7 +153,7 @@ function player_meta:ApplyPlayerInfo(player_info)
 	end
 	
 	--NOTEPAD
-	if istable(self.Body.Info.notepad) then
+	if IsValid(self.Body) and istable(self.Body.Info) and istable(self.Body.Info.notepad) then
 		notepad_system.AllNotepads[self.charid] = self.Body.Info.notepad
 		notepad_system.UpdateNotepad(self)
 	end

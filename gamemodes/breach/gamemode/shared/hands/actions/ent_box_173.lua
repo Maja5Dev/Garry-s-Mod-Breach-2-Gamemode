@@ -1,6 +1,8 @@
 ﻿
 local function box173Player(ent, ntf)
     local replacement_scp = ents.Create("npc_cpt_scp_173")
+    if !IsValid(replacement_scp) then return false end
+
     replacement_scp:SetPos(ent:GetPos())
     replacement_scp:SetAngles(ent:GetAngles())
     replacement_scp:Spawn()
@@ -8,6 +10,7 @@ local function box173Player(ent, ntf)
     ent:KillSilent()
 
     replacement_scp:ContainSCP(ntf)
+    return true
 end
 
 registerHandsAction("box_173", {
@@ -52,7 +55,7 @@ registerHandsAction("box_173", {
         
         local ent = tr_hull.Entity
 
-        if ent:GetClass() == "breach_173ent" then
+        if IsValid(ent) and ent:GetClass() == "breach_173ent" then
             ent = ent.Owner
         end
 
@@ -64,8 +67,7 @@ registerHandsAction("box_173", {
                 contained = true
 
             elseif ent:IsPlayer() and ent.br_role == ROLE_SCP_173 then
-                box173Player(ent, ply)
-                contained = true
+                contained = box173Player(ent, ply)
             end
         end
 

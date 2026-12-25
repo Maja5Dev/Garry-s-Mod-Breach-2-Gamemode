@@ -16,7 +16,7 @@ net.Receive("br_use_battery_on_item", function(len, pl)
 		return
 	end
 
-	if isnumber(weapon.BatteryLevel) == false then
+	if isnumber(weapon.BatteryLevel) == false or !pl:Alive() or pl:IsSpectator() or !pl:HasSpecialItem("battery9v") then
 		sendClose(pl)
 		return
 	end

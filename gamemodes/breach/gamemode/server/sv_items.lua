@@ -1,7 +1,7 @@
 
 function LockPickFunc(ply, v)
 	for k,pl in pairs(player.GetAll()) do
-		if pl.startedLockpicking and pl.startedLockpicking[2] + 9.1 > CurTime() then
+		if pl != ply and pl.startedLockpicking and pl.startedLockpicking[1] == v and pl.startedLockpicking[2] + 9.1 > CurTime() then
 			ply:ChatPrint("Someone else is already lockpicking this crate...")
 			return
 		end
@@ -106,7 +106,7 @@ BR2_SPECIAL_ITEMS = {
 		end,
 		onstart = function(pl)
 			if pl.br_role == ROLE_ENGINEER and math.random(1,5) == 2 then
-				table.ForceInsert(pl.br_special_items, {class = "crafting_toolbox"})
+				table.ForceInsert(pl.br_special_items, {class = "device_cameras"})
 			end
 		end,
 		drop = function(pl)

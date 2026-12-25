@@ -5,7 +5,7 @@ function HandleFootstepsCL()
 
 		if !v:IsSpectator() and v:Alive() and v:GetMoveType() != MOVETYPE_NOCLIP and vel > 25 and v:IsOnGround() and v.br_role != ROLE_SCP_173 then
 			if v.nextstep == nil then v.nextstep = 0 end
-			if v.nextstep > CurTime() then return true end
+			if v.nextstep > CurTime() then continue end
 
 			local fvel = math.Clamp(1 - (vel / 100) / 3, 0.22, 2)
 			v.nextstep = CurTime() + fvel
@@ -32,7 +32,7 @@ function HandleFootstepsCL()
 			
 			if LocalPlayer():IsInPD() then
 				EmitSound("breach2/steps/StepPD"..math.random(1,3)..".mp3", v:GetPos(), v:EntIndex(), CHAN_AUTO, math.Clamp(volume, 0, 1), soundLevel)
-				return
+				continue
 			end
 
 			local outfit = v:GetOutfit()
@@ -67,7 +67,7 @@ function HandleFootstepsCL()
 				end
 			end
 			
-			local outfit_volume = outfit.footstep_volume
+			local outfit_volume = (outfit and outfit.footstep_volume) or 1
 			volume = volume * outfit_volume
 			EmitSound(sound, v:GetPos(), v:EntIndex(), CHAN_AUTO, math.Clamp(volume, 0, 1), soundLevel)
 		end

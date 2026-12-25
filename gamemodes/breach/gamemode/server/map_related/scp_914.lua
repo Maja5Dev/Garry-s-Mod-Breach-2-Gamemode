@@ -6,7 +6,7 @@ function BR2_914_End_Stage()
 end
 
 local function scp914_upgrade_item(sp_item, ent)
-	better_one = sp_item.upgrade(ent)
+	local better_one = sp_item.upgrade(ent)
 	sp_item = nil
 
 	if isentity(better_one) then
@@ -54,7 +54,10 @@ function BR2_Handle914_Start()
 		return false
 	else
 		br2_914_disabled = true
-		timer.Create("BR2_914_NextStage", BR2_Get_914_Enter_Delay(), 1, function()
+
+		-- not every map has its own delay
+		local enter_delay = isfunction(BR2_Get_914_Enter_Delay) and BR2_Get_914_Enter_Delay() or 4
+		timer.Create("BR2_914_NextStage", enter_delay, 1, function()
 			br_914status = BR2_Get914Status()
 
 			for k,v in pairs(BR2_Get_914_Enter_Entities()) do
@@ -193,8 +196,8 @@ function BR2_Handle914_Start()
 								end
 							end
 
-							if sp_item and isfunction(sp_item.upgrade) then
-								ent = scp914_upgrade_item(sp_item, v)
+							if sp_item and isfunction(sp_item.drop) then
+								ent = sp_item.drop()
 								
 								if IsValid(ent) then
 									scp914_setup_new_ent(ent)

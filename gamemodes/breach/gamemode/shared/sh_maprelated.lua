@@ -1,4 +1,7 @@
 
+-- maps can fill this with their own terminal functions
+BR2_SPECIAL_TERMINAL_SETTINGS = {}
+
 function SimpleButtonUse(button)
 	button.func_cl()
 	net.Start("br_use_button_simple")
@@ -64,7 +67,7 @@ br_default_button_icons = {
 				return br_default_scpu_lock_picking
 			end
 			if table.HasValue(br_crates_info, num) then
-				return scpu_opened
+				return br_default_scpu_opened
 			end
 		end,
 		closed_func = function(num, button, tab)

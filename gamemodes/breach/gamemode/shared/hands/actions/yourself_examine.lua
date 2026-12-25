@@ -105,6 +105,7 @@ local function examine_Zone(pl)
 end
 
 local function examine_TemperatureZone(pl)
+	local our_area = pl:GetZone()
     if istable(our_area) and isnumber(our_area.zone_temp) then
         if our_area.zone_temp == ZONE_TEMP_WARM then
             chat.AddText(Color(255, 255, 255), " - You feel like it's warm here")
